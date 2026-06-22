@@ -1,0 +1,62 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Messages{% endblock %}
+{% block page_title %}Contact Messages{% endblock %}
+
+{% block content %}
+<div class="action-bar">
+    <span style="font-size:0.88rem;color:var(--text-muted)">{{ contact_messages|length }} messages</span>
+</div>
+
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Message</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for msg in contact_messages %}
+            <tr>
+                <td><strong>{{ msg.name }}</strong></td>
+                <td style="color:var(--text-secondary)">{{ msg.email }}</td>
+                <td style="max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"
+                    title="{{ msg.message }}">{{ msg.message }}</td>
+                <td>
+                    {% if msg.is_read %}<span class="badge badge-muted">Read</span>
+                    {% else %}<span class="badge badge-primary">New</span>{% endif %}
+                </td>
+                <td style="color:var(--text-muted);font-size:0.82rem">{{ msg.created_at|date:"d M Y, h:i A" }}</td>
+                <td>
+                    <div style="display:flex;gap:6px">
+                        {% if not msg.is_read %}
+                        <form method="post" action="{% url 'dashboard_message_read' msg.pk %}">{% csrf_token %}
+                            <button type="submit" class="btn btn-outline btn-sm"><i class="fas fa-check"></i>
+                                Read</button>
+                        </form>
+                        {% endif %}
+                        <form method="post" action="{% url 'dashboard_message_delete' msg.pk %}"
+                            onsubmit="return confirm('Delete this message?')">{% csrf_token %}
+                            <button type="submit" class="btn btn-icon" style="color:var(--danger)"><i
+                                    class="fas fa-trash"></i></button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6">
+                    <div class="empty-state"><i class="fas fa-envelope"></i>
+                        <h3>No messages</h3>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

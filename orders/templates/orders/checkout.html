@@ -1,0 +1,1066 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Checkout — Complete your order securely with Serrena Glow.">
+    <title>Checkout — Serrena Glow</title>
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}?v=5">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <style>
+        /* ── Checkout Page Styles ── */
+        .checkout-wrapper {
+            min-height: 100vh;
+            background: var(--bg);
+            padding-top: 100px;
+        }
+
+        .checkout-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        .checkout-header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+
+        .checkout-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.2rem;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .checkout-header h1 span {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .checkout-header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .checkout-steps {
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            margin-bottom: 48px;
+        }
+
+        .checkout-step {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            position: relative;
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+
+        .checkout-step.active {
+            color: var(--primary);
+        }
+
+        .checkout-step.completed {
+            color: var(--success, #00B894);
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border: 2px solid var(--border);
+            background: var(--surface);
+            transition: all 0.3s;
+        }
+
+        .checkout-step.active .step-number {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .checkout-step.completed .step-number {
+            border-color: var(--success, #00B894);
+            background: var(--success, #00B894);
+            color: #fff;
+        }
+
+        .step-connector {
+            width: 60px;
+            height: 2px;
+            background: var(--border);
+            align-self: center;
+            transition: background 0.3s;
+        }
+
+        .step-connector.active {
+            background: linear-gradient(90deg, var(--success, #00B894), var(--primary));
+        }
+
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 1fr 420px;
+            gap: 32px;
+            align-items: start;
+        }
+
+        /* Left — Shipping Form */
+        .checkout-form-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        }
+
+        .checkout-form-card h2 {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkout-form-card h2 i {
+            color: var(--primary);
+            font-size: 1.1rem;
+        }
+
+        .checkout-form-card .card-subtitle {
+            color: var(--text-muted);
+            font-size: 0.82rem;
+            margin-bottom: 28px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .form-group label .required {
+            color: #E17055;
+            margin-left: 2px;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.9rem;
+            font-family: 'Inter', sans-serif;
+            color: var(--text);
+            background: var(--bg);
+            transition: all 0.3s;
+            outline: none;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-glow);
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-group input.error {
+            border-color: #E17055;
+            box-shadow: 0 0 0 3px rgba(225, 112, 85, 0.15);
+        }
+
+        /* Right — Order Summary */
+        .order-summary-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            position: sticky;
+            top: 120px;
+        }
+
+        .order-summary-card h2 {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .order-summary-card h2 i {
+            color: var(--primary);
+        }
+
+        .summary-items {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding-right: 4px;
+        }
+
+        .summary-items::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .summary-items::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        .summary-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+            gap: 12px;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-item-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .summary-item-img {
+            width: 52px;
+            height: 52px;
+            border-radius: 10px;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .summary-item-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .summary-item-img i {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .summary-item-details h4 {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 180px;
+        }
+
+        .summary-item-details .item-qty {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .summary-item-price {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        .summary-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 16px 0;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 0.88rem;
+        }
+
+        .summary-row .label {
+            color: var(--text-muted);
+        }
+
+        .summary-row .value {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .summary-row.total {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 2px dashed var(--border);
+            font-size: 1.1rem;
+        }
+
+        .summary-row.total .label {
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .summary-row.total .value {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .pay-btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 24px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pay-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .pay-btn:hover::before {
+            left: 100%;
+        }
+
+        .pay-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(108, 92, 231, 0.35);
+        }
+
+        .pay-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .pay-btn:disabled:hover {
+            box-shadow: none;
+        }
+
+        .secure-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 16px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .secure-badge i {
+            color: var(--success, #00B894);
+        }
+
+        .payment-icons {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .payment-icon {
+            width: 44px;
+            height: 28px;
+            border-radius: 4px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        /* Empty Cart */
+        .empty-checkout {
+            text-align: center;
+            padding: 80px 0;
+            grid-column: 1 / -1;
+        }
+
+        .empty-checkout i {
+            font-size: 4rem;
+            color: var(--border);
+            margin-bottom: 20px;
+        }
+
+        .empty-checkout h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .empty-checkout p {
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+
+        .empty-checkout a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 32px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: #fff;
+            border-radius: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .empty-checkout a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(108, 92, 231, 0.35);
+        }
+
+        /* Quantity controls in checkout */
+        .qty-controls {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .qty-btn {
+            width: 24px;
+            height: 24px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--text);
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .qty-btn:hover {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .item-remove-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            font-size: 0.85rem;
+            transition: color 0.2s;
+        }
+
+        .item-remove-btn:hover {
+            color: #E17055;
+        }
+
+        @media (max-width: 900px) {
+            .checkout-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .order-summary-card {
+                position: static;
+            }
+
+            .checkout-steps {
+                flex-wrap: wrap;
+                gap: 4px;
+            }
+
+            .step-connector {
+                width: 30px;
+            }
+
+            .checkout-step {
+                padding: 10px 12px;
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .checkout-header h1 {
+                font-size: 1.6rem;
+            }
+
+            .checkout-container {
+                padding: 24px 16px 60px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ═══════════ NAVBAR ═══════════ -->
+    <header id="site-header">
+        <nav class="nav-container">
+            <a href="{% url 'home' %}" class="logo">Serrena <span>Glow</span></a>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><a href="{% url 'all_products' %}">Products</a></li>
+                <li><a href="{% url 'treatment_list' %}">Treatments</a></li>
+                <li><a href="{% url 'home_remedy_list' %}">Remedies</a></li>
+                {% if user.is_authenticated %}
+                {% if user.is_staff %}<li><a href="{% url 'dashboard_index' %}" class="auth-btn"
+                        style="background:var(--primary);color:#fff;margin-right:6px"><i class="fas fa-th-large"></i>
+                        Dashboard</a></li>{% endif %}
+                <li class="auth-text">Hi, {{ user.username }} 💫</li>
+                <li><a href="{% url 'logout' %}" class="auth-btn">Logout</a></li>
+                {% else %}
+                <li><a href="{% url 'login' %}" class="auth-btn"
+                        style="background:transparent;border:1.5px solid var(--primary);color:var(--primary)">Login</a>
+                </li>
+                <li><a href="{% url 'register' %}" class="auth-btn">Register</a></li>
+                {% endif %}
+            </ul>
+            <div class="icone">
+                <button class="theme-toggle" id="theme-toggle" title="Toggle dark mode"><i
+                        class="fas fa-moon"></i></button>
+                <button class="mobile-menu-btn" id="mobile-menu-btn" title="Menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ═══════════ CHECKOUT ═══════════ -->
+    <div class="checkout-wrapper">
+        <div class="checkout-container">
+
+            <div class="checkout-header">
+                <h1>Secure <span>Checkout</span></h1>
+                <p>Complete your order in a few simple steps</p>
+            </div>
+
+            <!-- Steps -->
+            <div class="checkout-steps">
+                <div class="checkout-step completed" id="step-cart">
+                    <span class="step-number"><i class="fas fa-check"></i></span>
+                    <span>Cart</span>
+                </div>
+                <div class="step-connector active"></div>
+                <div class="checkout-step active" id="step-shipping">
+                    <span class="step-number">2</span>
+                    <span>Shipping</span>
+                </div>
+                <div class="step-connector" id="connector-payment"></div>
+                <div class="checkout-step" id="step-payment">
+                    <span class="step-number">3</span>
+                    <span>Payment</span>
+                </div>
+            </div>
+
+            <!-- Checkout Content -->
+            <div class="checkout-grid" id="checkout-content">
+                <!-- Will be populated by JS -->
+            </div>
+
+        </div>
+    </div>
+
+    <!-- ═══════════ FOOTER ═══════════ -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="logo">Serrena <span>Glow</span></div>
+                    <p>Your trusted destination for premium home treatments, natural remedies, and organic skincare
+                        products.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <a href="{% url 'home' %}">Home</a>
+                    <a href="{% url 'all_products' %}">Products</a>
+                    <a href="{% url 'treatment_list' %}">Treatments</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Support</h4>
+                    <a href="#">FAQ</a><a href="#">Contact Us</a><a href="#">Shipping</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Legal</h4>
+                    <a href="#">Privacy Policy</a><a href="#">Terms of Service</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Serrena Glow. All rights reserved. Made with 💛</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // ── Theme toggle ──
+            const themeToggle = document.getElementById('theme-toggle');
+            const saved = localStorage.getItem('theme');
+            if (saved) document.documentElement.setAttribute('data-theme', saved);
+            if (themeToggle) {
+                themeToggle.addEventListener('click', () => {
+                    const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                    document.documentElement.setAttribute('data-theme', next);
+                    localStorage.setItem('theme', next);
+                    themeToggle.querySelector('i').className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+                });
+                if (saved === 'dark') themeToggle.querySelector('i').className = 'fas fa-sun';
+            }
+
+            // ── Sticky header ──
+            const header = document.getElementById('site-header');
+            window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 50));
+
+            // ── Mobile menu ──
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const navLinks = document.getElementById('nav-links');
+            if (mobileBtn) {
+                mobileBtn.addEventListener('click', () => navLinks.classList.toggle('mobile-open'));
+                navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('mobile-open')));
+            }
+
+            // ── Cart from localStorage ──
+            let cart = JSON.parse(localStorage.getItem('serrena_cart') || '[]');
+
+            function saveCart() {
+                localStorage.setItem('serrena_cart', JSON.stringify(cart));
+            }
+
+            function getTotal() {
+                return cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            }
+
+            function renderCheckout() {
+                const content = document.getElementById('checkout-content');
+
+                if (cart.length === 0) {
+                    content.innerHTML = `
+            <div class="empty-checkout">
+              <i class="fas fa-shopping-bag"></i>
+              <h2>Your cart is empty</h2>
+              <p>Looks like you haven't added any products yet. Explore our collection!</p>
+              <a href="{% url 'all_products' %}"><i class="fas fa-arrow-left"></i> Continue Shopping</a>
+            </div>`;
+                    return;
+                }
+
+                const total = getTotal();
+                const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+                content.innerHTML = `
+          <!-- Shipping Form -->
+          <div class="checkout-form-card">
+            <h2><i class="fas fa-truck"></i> Shipping Details</h2>
+            <p class="card-subtitle">Please fill in your shipping information</p>
+
+            <form id="shipping-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Full Name <span class="required">*</span></label>
+                  <input type="text" id="ship-name" placeholder="Enter your full name" required value="{{ user.get_full_name|default:user.username }}">
+                </div>
+                <div class="form-group">
+                  <label>Phone Number <span class="required">*</span></label>
+                  <input type="tel" id="ship-phone" placeholder="+91 XXXXX XXXXX" required pattern="[0-9]{10,}" maxlength="10">
+                </div>
+              </div>
+
+              <div class="form-row full">
+                <div class="form-group">
+                  <label>Delivery Address <span class="required">*</span></label>
+                  <textarea id="ship-address" placeholder="House no., Street, Locality..." required></textarea>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label>City <span class="required">*</span></label>
+                  <input type="text" id="ship-city" placeholder="City" required>
+                </div>
+                <div class="form-group">
+                  <label>State <span class="required">*</span></label>
+                  <select id="ship-state" required>
+                    <option value="">Select State</option>
+                    <option value="Andhra Pradesh">Andhra Pradesh</option>
+                    <option value="Arunachal Pradesh">Arunachal Pradesh</option>
+                    <option value="Assam">Assam</option>
+                    <option value="Bihar">Bihar</option>
+                    <option value="Chhattisgarh">Chhattisgarh</option>
+                    <option value="Goa">Goa</option>
+                    <option value="Gujarat" selected>Gujarat</option>
+                    <option value="Haryana">Haryana</option>
+                    <option value="Himachal Pradesh">Himachal Pradesh</option>
+                    <option value="Jharkhand">Jharkhand</option>
+                    <option value="Karnataka">Karnataka</option>
+                    <option value="Kerala">Kerala</option>
+                    <option value="Madhya Pradesh">Madhya Pradesh</option>
+                    <option value="Maharashtra">Maharashtra</option>
+                    <option value="Manipur">Manipur</option>
+                    <option value="Meghalaya">Meghalaya</option>
+                    <option value="Mizoram">Mizoram</option>
+                    <option value="Nagaland">Nagaland</option>
+                    <option value="Odisha">Odisha</option>
+                    <option value="Punjab">Punjab</option>
+                    <option value="Rajasthan">Rajasthan</option>
+                    <option value="Sikkim">Sikkim</option>
+                    <option value="Tamil Nadu">Tamil Nadu</option>
+                    <option value="Telangana">Telangana</option>
+                    <option value="Tripura">Tripura</option>
+                    <option value="Uttar Pradesh">Uttar Pradesh</option>
+                    <option value="Uttarakhand">Uttarakhand</option>
+                    <option value="West Bengal">West Bengal</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Jammu & Kashmir">Jammu & Kashmir</option>
+                    <option value="Ladakh">Ladakh</option>
+                    <option value="Chandigarh">Chandigarh</option>
+                    <option value="Puducherry">Puducherry</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Pincode <span class="required">*</span></label>
+                  <input type="text" id="ship-pincode" placeholder="6-digit pincode" required pattern="[0-9]{6}" maxlength="6">
+                </div>
+                <div class="form-group">
+                  <label>Email</label>
+                  <input type="email" id="ship-email" placeholder="your@email.com" value="{{ user.email }}">
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Order Summary -->
+          <div class="order-summary-card">
+            <h2><i class="fas fa-receipt"></i> Order Summary</h2>
+
+            <div class="summary-items" id="summary-items">
+              ${cart.map((item, idx) => `
+                <div class="summary-item">
+                  <div class="summary-item-info">
+                    <div class="summary-item-img">
+                      ${item.image ? `<img src="${item.image}" alt="${item.name}">` : `<i class="fas fa-leaf"></i>`}
+                    </div>
+                    <div class="summary-item-details">
+                      <h4>${item.name}</h4>
+                      <div class="qty-controls">
+                        <button class="qty-btn" onclick="updateQty(${idx}, -1)">−</button>
+                        <span class="item-qty">${item.quantity}</span>
+                        <button class="qty-btn" onclick="updateQty(${idx}, 1)">+</button>
+                        <button class="item-remove-btn" onclick="removeItem(${idx})" title="Remove"><i class="fas fa-trash-alt"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="summary-item-price">₹${(item.price * item.quantity).toLocaleString()}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-row">
+              <span class="label">Subtotal (${itemCount} items)</span>
+              <span class="value">₹${total.toLocaleString()}</span>
+            </div>
+            <div class="summary-row">
+              <span class="label">Shipping</span>
+              <span class="value" style="color:var(--success, #00B894)">FREE</span>
+            </div>
+            <div class="summary-row">
+              <span class="label">Tax (GST included)</span>
+              <span class="value">₹0</span>
+            </div>
+            <div class="summary-row total">
+              <span class="label">Total</span>
+              <span class="value">₹${total.toLocaleString()}</span>
+            </div>
+
+            <button class="pay-btn" id="pay-btn" onclick="initiatePayment()">
+              <i class="fas fa-shield-alt"></i> Pay ₹${total.toLocaleString()} Securely
+            </button>
+
+            <div class="secure-badge">
+              <i class="fas fa-lock"></i>
+              <span>256-bit SSL Encrypted & Secured by Razorpay</span>
+            </div>
+
+            <div class="payment-icons">
+              <div class="payment-icon">VISA</div>
+              <div class="payment-icon">MC</div>
+              <div class="payment-icon">UPI</div>
+              <div class="payment-icon">Net</div>
+              <div class="payment-icon"><i class="fas fa-wallet" style="font-size:0.9rem"></i></div>
+            </div>
+          </div>
+        `;
+            }
+
+            // Initial render
+            renderCheckout();
+
+            // ── Quantity update ──
+            window.updateQty = function (index, delta) {
+                cart[index].quantity += delta;
+                if (cart[index].quantity <= 0) {
+                    cart.splice(index, 1);
+                }
+                saveCart();
+                renderCheckout();
+            };
+
+            // ── Remove item ──
+            window.removeItem = function (index) {
+                cart.splice(index, 1);
+                saveCart();
+                renderCheckout();
+            };
+
+            // ── Initiate Razorpay Payment ──
+            window.initiatePayment = function () {
+                // Validate form
+                const name = document.getElementById('ship-name');
+                const phone = document.getElementById('ship-phone');
+                const address = document.getElementById('ship-address');
+                const city = document.getElementById('ship-city');
+                const state = document.getElementById('ship-state');
+                const pincode = document.getElementById('ship-pincode');
+
+                const fields = [name, phone, address, city, state, pincode];
+                let valid = true;
+
+                fields.forEach(f => {
+                    f.classList.remove('error');
+                    if (!f.value.trim()) {
+                        f.classList.add('error');
+                        valid = false;
+                    }
+                });
+
+                if (phone.value.trim() && !/^[0-9]{10,}$/.test(phone.value.trim())) {
+                    phone.classList.add('error');
+                    valid = false;
+                }
+
+                if (pincode.value.trim() && !/^[0-9]{6}$/.test(pincode.value.trim())) {
+                    pincode.classList.add('error');
+                    valid = false;
+                }
+
+                if (!valid) {
+                    // Scroll to first error
+                    const firstError = document.querySelector('.error');
+                    if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+
+                const payBtn = document.getElementById('pay-btn');
+                payBtn.disabled = true;
+                payBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+
+                // Update steps UI
+                document.getElementById('step-shipping').classList.remove('active');
+                document.getElementById('step-shipping').classList.add('completed');
+                document.getElementById('step-shipping').querySelector('.step-number').innerHTML = '<i class="fas fa-check"></i>';
+                document.getElementById('connector-payment').classList.add('active');
+                document.getElementById('step-payment').classList.add('active');
+
+                const total = getTotal();
+
+                fetch("/orders/create/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": "{{ csrf_token }}"
+                    },
+                    body: JSON.stringify({
+                        cart: cart,
+                        total: total,
+                        address: {
+                            name: name.value.trim(),
+                            phone: phone.value.trim(),
+                            address: address.value.trim(),
+                            city: city.value.trim(),
+                            state: state.value.trim(),
+                            pincode: pincode.value.trim(),
+                        }
+                    })
+                })
+                    .then(r => r.json())
+                    .then(data => {
+                        if (!data.success) {
+                            alert("❌ " + (data.error || "Something went wrong!"));
+                            resetPayBtn();
+                            return;
+                        }
+
+                        const options = {
+                            key: data.razorpay_key,
+                            amount: data.amount,
+                            currency: data.currency,
+                            name: data.name,
+                            description: data.description,
+                            order_id: data.razorpay_order_id,
+                            prefill: data.prefill,
+                            theme: { color: "#6C5CE7" },
+                            handler: function (response) {
+                                payBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying Payment...';
+                                fetch("/orders/verify/", {
+                                    method: "POST",
+                                    headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}" },
+                                    body: JSON.stringify({
+                                        razorpay_order_id: response.razorpay_order_id,
+                                        razorpay_payment_id: response.razorpay_payment_id,
+                                        razorpay_signature: response.razorpay_signature,
+                                    })
+                                })
+                                    .then(r => r.json())
+                                    .then(vd => {
+                                        if (vd.success) {
+                                            // Clear cart and redirect to success
+                                            localStorage.removeItem('serrena_cart');
+                                            window.location.href = `/orders/success/${vd.order_id}/`;
+                                        } else {
+                                            alert("❌ Payment verification failed!");
+                                            resetPayBtn();
+                                        }
+                                    })
+                                    .catch(() => { alert("❌ Verification error"); resetPayBtn(); });
+                            },
+                            modal: {
+                                ondismiss: function () {
+                                    fetch("/orders/failed/", {
+                                        method: "POST",
+                                        headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}" },
+                                        body: JSON.stringify({ razorpay_order_id: data.razorpay_order_id })
+                                    });
+                                    resetPayBtn();
+                                }
+                            }
+                        };
+
+                        const rzp = new Razorpay(options);
+                        rzp.on('payment.failed', function (resp) {
+                            alert("❌ Payment failed: " + resp.error.description);
+                            fetch("/orders/failed/", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}" },
+                                body: JSON.stringify({ razorpay_order_id: data.razorpay_order_id })
+                            });
+                            resetPayBtn();
+                        });
+                        rzp.open();
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        alert("❌ Server error");
+                        resetPayBtn();
+                    });
+
+                function resetPayBtn() {
+                    payBtn.disabled = false;
+                    const t = getTotal();
+                    payBtn.innerHTML = `<i class="fas fa-shield-alt"></i> Pay ₹${t.toLocaleString()} Securely`;
+                    // Reset steps
+                    document.getElementById('step-shipping').classList.add('active');
+                    document.getElementById('step-shipping').classList.remove('completed');
+                    document.getElementById('step-shipping').querySelector('.step-number').textContent = '2';
+                    document.getElementById('connector-payment').classList.remove('active');
+                    document.getElementById('step-payment').classList.remove('active');
+                }
+            };
+        });
+    </script>
+</body>
+
+</html>

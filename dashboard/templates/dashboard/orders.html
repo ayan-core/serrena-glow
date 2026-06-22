@@ -1,0 +1,81 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Orders{% endblock %}
+{% block page_title %}Order Management{% endblock %}
+
+{% block content %}
+<div class="action-bar">
+    <div class="filter-group">
+        <a href="{% url 'dashboard_orders' %}"
+            class="btn {% if not selected_status %}btn-primary{% else %}btn-outline{% endif %} btn-sm">All</a>
+        <a href="?status=Pending"
+            class="btn {% if selected_status == 'Pending' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Pending</a>
+        <a href="?status=Processing"
+            class="btn {% if selected_status == 'Processing' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Processing</a>
+        <a href="?status=Shipped"
+            class="btn {% if selected_status == 'Shipped' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Shipped</a>
+        <a href="?status=Delivered"
+            class="btn {% if selected_status == 'Delivered' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Delivered</a>
+        <a href="?status=Cancelled"
+            class="btn {% if selected_status == 'Cancelled' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Cancelled</a>
+    </div>
+</div>
+
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Amount</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td><strong>#{{ order.id }}</strong></td>
+                <td>
+                    <div>
+                        <strong>{{ order.user.username }}</strong>
+                        <div style="font-size:0.75rem;color:var(--text-muted)">{{ order.user.email }}</div>
+                    </div>
+                </td>
+                <td><span class="badge badge-muted">{{ order.items.count }} items</span></td>
+                <td><strong>₹{{ order.total_price }}</strong></td>
+                <td>
+                    {% if order.payment_status == 'paid' %}<span class="badge badge-success"><i
+                            class="fas fa-check-circle"></i> Paid</span>
+                    {% elif order.payment_status == 'failed' %}<span class="badge badge-danger"><i
+                            class="fas fa-times-circle"></i> Failed</span>
+                    {% else %}<span class="badge badge-warning"><i class="fas fa-clock"></i> Pending</span>{% endif %}
+                </td>
+                <td>
+                    {% if order.status == 'Delivered' %}<span class="badge badge-success">{{ order.status }}</span>
+                    {% elif order.status == 'Cancelled' %}<span class="badge badge-danger">{{ order.status }}</span>
+                    {% elif order.status == 'Shipped' %}<span class="badge badge-info">{{ order.status }}</span>
+                    {% elif order.status == 'Processing' %}<span class="badge badge-primary">{{ order.status }}</span>
+                    {% else %}<span class="badge badge-warning">{{ order.status }}</span>{% endif %}
+                </td>
+                <td style="color:var(--text-muted);font-size:0.82rem">{{ order.created_at|date:"d M Y, h:i A" }}</td>
+                <td>
+                    <a href="{% url 'dashboard_order_detail' order.pk %}" class="btn btn-outline btn-sm"><i
+                            class="fas fa-eye"></i> View</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8">
+                    <div class="empty-state"><i class="fas fa-shopping-cart"></i>
+                        <h3>No orders</h3>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

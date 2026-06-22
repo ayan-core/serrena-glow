@@ -1,0 +1,236 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Browse all home treatments at Serrena Glow — expert skincare routines you can do at home.">
+  <title>All Treatments — Serrena Glow</title>
+  <link rel="stylesheet" href="{% static 'core/css/style.css' %}?v=3">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <header id="site-header">
+    <nav class="nav-container">
+      <a href="{% url 'home' %}" class="logo">Serrena <span>Glow</span></a>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><a href="{% url 'treatment_list' %}" class="active">Treatments</a></li>
+        <li><a href="{% url 'home_remedy_list' %}">Remedies</a></li>
+        <li><a href="{% url 'all_products' %}">Products</a></li>
+        {% if user.is_authenticated %}
+        <li class="auth-text">Hi, {{ user.username }} 💫</li>
+        <li><a href="{% url 'logout' %}" class="auth-btn">Logout</a></li>
+        {% else %}
+        <li><a href="{% url 'login' %}" class="auth-btn"
+            style="background:transparent;border:1.5px solid var(--primary);color:var(--primary)">Login</a></li>
+        <li><a href="{% url 'register' %}" class="auth-btn">Register</a></li>
+        {% endif %}
+      </ul>
+      <div class="icone">
+        <button class="theme-toggle" id="theme-toggle" title="Toggle dark mode"><i class="fas fa-moon"></i></button>
+        <button class="mobile-menu-btn" id="mobile-menu-btn"
+          title="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="container">
+      <h1>Home Treatments</h1>
+      <p>Expert-curated skincare treatments you can do at home</p>
+      <div class="breadcrumb">
+        <a href="{% url 'home' %}">Home</a>
+        <span>/</span>
+        <span>Treatments</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div style="padding:40px 0 0;background:var(--bg)">
+    <div class="container">
+      <div class="search-wrapper">
+        <input type="text" class="search-input" id="search-input" placeholder="Search treatments...">
+        <i class="fas fa-search search-icon"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- TREATMENTS GRID -->
+  <section class="page-content" style="background:var(--bg)">
+    <div class="container">
+      <div class="card-grid" id="card-grid">
+        {% for treatment in treatments %}
+        <div class="card" data-aos="fade-up" data-title="{{ treatment.title|lower }}">
+          <div class="card-media">
+            {% if treatment.video %}
+            <video src="{{ treatment.video.url }}" muted loop playsinline onmouseenter="this.play()"
+              onmouseleave="this.pause()"></video>
+            {% elif treatment.image %}
+            <img src="{{ treatment.image.url }}" alt="{{ treatment.title }}" loading="lazy">
+            {% else %}
+            <img src="{% static 'core/images/placeholder.jpg' %}" alt="Treatment" loading="lazy">
+            {% endif %}
+            <span class="card-tag treatment-tag"><i class="fas fa-spa"></i> Treatment</span>
+            <button class="card-bookmark" title="Bookmark" onclick="this.classList.toggle('active')">
+              <i class="far fa-bookmark"></i>
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="card-rating">
+              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+              <i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+              <span>4.5</span>
+            </div>
+            <h3>{{ treatment.title }}</h3>
+            <p>{{ treatment.description }}</p>
+            <div class="card-footer">
+              <button class="read-more-btn"
+                onclick="openModal('{{ treatment.title|escapejs }}', '{{ treatment.description|escapejs }}', '{% if treatment.image %}{{ treatment.image.url }}{% endif %}', '{% if treatment.video %}{{ treatment.video.url }}{% endif %}')">
+                Read More <i class="fas fa-arrow-right"></i>
+              </button>
+              <span class="card-meta"><i class="far fa-clock"></i> 5 min read</span>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <p style="text-align:center;color:var(--text-muted);grid-column:1/-1;padding:60px 0">No treatments added yet.
+        </p>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo">Serrena <span>Glow</span></div>
+          <p>Your trusted destination for premium home treatments, natural remedies, and organic skincare products.</p>
+          <div class="footer-social">
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <a href="{% url 'home' %}">Home</a>
+          <a href="{% url 'treatment_list' %}">Treatments</a>
+          <a href="{% url 'home_remedy_list' %}">Remedies</a>
+          <a href="{% url 'all_products' %}">Products</a>
+        </div>
+        <div class="footer-col">
+          <h4>Support</h4>
+          <a href="#">FAQ</a><a href="#">Contact Us</a><a href="#">Shipping</a><a href="#">Returns</a>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Refund Policy</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2025 Serrena Glow. All rights reserved. Made with 💛</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <div id="modal-media-container"></div>
+      <div class="modal-header">
+        <h2 id="modal-title"></h2>
+        <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <p id="modal-desc"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- BACK TO TOP -->
+  <button class="back-to-top" id="back-to-top"><i class="fas fa-chevron-up"></i></button>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      // Header scroll
+      const header = document.getElementById('site-header');
+      window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 50));
+
+      // Mobile menu
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const navLinks = document.getElementById('nav-links');
+      if (mobileBtn) {
+        mobileBtn.addEventListener('click', () => navLinks.classList.toggle('mobile-open'));
+        navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('mobile-open')));
+      }
+
+      // Dark mode
+      const themeToggle = document.getElementById('theme-toggle');
+      const saved = localStorage.getItem('theme');
+      if (saved) document.documentElement.setAttribute('data-theme', saved);
+      if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+          const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('theme', next);
+          themeToggle.querySelector('i').className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        });
+        if (saved === 'dark') themeToggle.querySelector('i').className = 'fas fa-sun';
+      }
+
+      // AOS
+      const aosObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('aos-animate'); aosObserver.unobserve(entry.target); } });
+      }, { threshold: 0.1 });
+      document.querySelectorAll('[data-aos]').forEach(el => aosObserver.observe(el));
+
+      // Back to top
+      const backTop = document.getElementById('back-to-top');
+      window.addEventListener('scroll', () => backTop.classList.toggle('visible', window.scrollY > 400));
+      backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+      // Live search
+      const searchInput = document.getElementById('search-input');
+      if (searchInput) {
+        searchInput.addEventListener('input', function () {
+          const q = this.value.toLowerCase();
+          document.querySelectorAll('#card-grid .card').forEach(card => {
+            const title = card.getAttribute('data-title') || '';
+            card.style.display = title.includes(q) ? '' : 'none';
+          });
+        });
+      }
+    });
+
+    // Modal
+    function openModal(title, desc, imgUrl, videoUrl) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      const mc = document.getElementById('modal-media-container');
+      mc.innerHTML = '';
+      if (videoUrl) mc.innerHTML = `<video src="${videoUrl}" controls class="modal-media" style="width:100%;max-height:300px;object-fit:cover"></video>`;
+      else if (imgUrl) mc.innerHTML = `<img src="${imgUrl}" alt="${title}" class="modal-media" style="width:100%;max-height:300px;object-fit:cover">`;
+      document.getElementById('modal-overlay').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal() { document.getElementById('modal-overlay').classList.remove('active'); document.body.style.overflow = ''; }
+    document.getElementById('modal-overlay').addEventListener('click', function (e) { if (e.target === this) closeModal(); });
+  </script>
+
+  <!-- ═══════════ AI CHATBOT WIDGET ═══════════ -->
+  {% include 'chatbot/widget.html' %}
+
+</body>
+
+</html>

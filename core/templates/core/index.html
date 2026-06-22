@@ -1,0 +1,1094 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Serrena Glow — Premium home treatments and natural home remedies for radiant skin and wellness.">
+  <title>Serrena Glow — Home Treatments & Natural Remedies</title>
+  <link rel="stylesheet" href="{% static 'core/css/style.css' %}?v=5">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+
+<body>
+
+  <!-- ═══════════ NAVBAR ═══════════ -->
+  <header id="site-header">
+    <nav class="nav-container">
+      <a href="{% url 'home' %}" class="logo">Serrena <span>Glow</span></a>
+
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#hero" class="active">Home</a></li>
+        <li class="dropdown">
+          <a href="#">Explore <i class="fas fa-chevron-down" style="font-size:.6rem;margin-left:4px"></i></a>
+          <ul class="dropdown-menu">
+            <li><a href="#treatments-section">Treatments</a></li>
+            <li><a href="#menu">Products</a></li>
+            <li><a href="#remedies-section">Remedies</a></li>
+          </ul>
+        </li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="#" id="cart-btn"><i class="fas fa-shopping-bag"></i> Cart</a></li>
+        {% if user.is_authenticated %}
+        <li><a href="{% url 'my_orders' %}"><i class="fas fa-receipt"></i> My Orders</a></li>
+        <li class="auth-text">Hi, {{ user.username }} 💫</li>
+        <li><a href="{% url 'logout' %}" class="auth-btn">Logout</a></li>
+        {% else %}
+        <li><a href="{% url 'login' %}" class="auth-btn"
+            style="background:transparent;border:1.5px solid var(--primary);color:var(--primary)">Login</a></li>
+        <li><a href="{% url 'register' %}" class="auth-btn">Register</a></li>
+        {% endif %}
+      </ul>
+
+      <div class="icone">
+        <button class="theme-toggle" id="theme-toggle" title="Toggle dark mode">
+          <i class="fas fa-moon"></i>
+        </button>
+        <a href="#" id="cart-btn-icon" class="fas fa-shopping-bag" title="Cart"></a>
+        {% if user.is_authenticated %}
+        <a href="#" class="fas fa-user" title="Profile"></a>
+        {% endif %}
+        <button class="mobile-menu-btn" id="mobile-menu-btn" title="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ═══════════ HERO ═══════════ -->
+  <section id="hero" class="hero">
+    <div class="hero-blob hero-blob-1"></div>
+    <div class="hero-blob hero-blob-2"></div>
+    <div class="hero-content">
+      <div class="hero-badge"><i class="fas fa-leaf"></i> Natural Wellness Solutions</div>
+      <h1>Your Journey to <span class="highlight">Radiant Skin</span> Starts Here</h1>
+      <p>Discover expert home treatments and time-tested natural remedies crafted for your well-being. Let your skin
+        breathe with Serrena Glow.</p>
+      <div class="hero-cta">
+        <a href="#treatments-section" class="btn-primary">
+          <i class="fas fa-spa"></i> Explore Treatments
+        </a>
+        <a href="{% url 'all_products' %}" class="btn-secondary">
+          <i class="fas fa-shopping-bag"></i> Shop Products
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ STATS ═══════════ -->
+  <section class="stats-section">
+    <div class="container">
+      <div class="stats-grid">
+        <div class="stat-card" data-aos="fade-up">
+          <div class="stat-number" data-count="150">0</div>
+          <div class="stat-label">Home Treatments</div>
+        </div>
+        <div class="stat-card" data-aos="fade-up">
+          <div class="stat-number" data-count="200">0</div>
+          <div class="stat-label">Natural Remedies</div>
+        </div>
+        <div class="stat-card" data-aos="fade-up">
+          <div class="stat-number" data-count="50">0</div>
+          <div class="stat-label">Premium Products</div>
+        </div>
+        <div class="stat-card" data-aos="fade-up">
+          <div class="stat-number" data-count="10000">0</div>
+          <div class="stat-label">Happy Customers</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ FEATURED TREATMENTS ═══════════ -->
+  <section id="treatments-section" class="treatments" style="padding:100px 0;background:var(--bg);">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-label"><span>Featured Treatments</span></div>
+        <h2 class="section-title">Home <span class="highlight">Treatments</span></h2>
+        <p class="section-subtitle">Expert-curated treatments you can do at home for glowing, healthy skin</p>
+      </div>
+
+      <div class="card-grid">
+        {% for treatment in treatments %}
+        <div class="card" data-aos="fade-up">
+          <div class="card-media">
+            {% if treatment.video %}
+            <video src="{{ treatment.video.url }}" muted loop playsinline onmouseenter="this.play()"
+              onmouseleave="this.pause()"></video>
+            {% elif treatment.image %}
+            <img src="{{ treatment.image.url }}" alt="{{ treatment.title }}" loading="lazy">
+            {% else %}
+            <img src="{% static 'core/images/placeholder.jpg' %}" alt="Treatment" loading="lazy">
+            {% endif %}
+            <span class="card-tag treatment-tag"><i class="fas fa-spa"></i> Treatment</span>
+            <button class="card-bookmark" title="Bookmark" onclick="this.classList.toggle('active')">
+              <i class="far fa-bookmark"></i>
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="card-rating">
+              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+              <i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+              <span>4.5</span>
+            </div>
+            <h3>{{ treatment.title }}</h3>
+            <p>{{ treatment.description }}</p>
+            <div class="card-footer">
+              <button class="read-more-btn"
+                onclick="openModal('{{ treatment.title|escapejs }}', '{{ treatment.description|escapejs }}', '{% if treatment.image %}{{ treatment.image.url }}{% endif %}', '{% if treatment.video %}{{ treatment.video.url }}{% endif %}')">
+                Read More <i class="fas fa-arrow-right"></i>
+              </button>
+              <span class="card-meta"><i class="far fa-clock"></i> 5 min read</span>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <p style="text-align:center;color:var(--text-muted);grid-column:1/-1">No treatments added yet.</p>
+        {% endfor %}
+      </div>
+
+      <div class="view-all-wrapper">
+        <a href="{% url 'treatment_list' %}" class="view-all-btn">
+          View All Treatments <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ PRODUCTS ═══════════ -->
+  <section id="menu" class="products-showcase">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-label"><span>Our Collection</span></div>
+        <h2 class="section-title">Premium <span class="highlight">Products</span></h2>
+        <p class="section-subtitle">Handpicked natural skincare essentials crafted for your daily glow routine</p>
+      </div>
+
+      <div class="products-grid">
+        {% for product in products %}
+        <div class="prod-card" data-aos="fade-up">
+          <!-- IMAGE -->
+          <div class="prod-card__image">
+            {% if product.images.all %}
+            <img id="product-img-{{ product.id }}" class="product-img" src="{{ product.images.all.0.image.url }}"
+              data-images='[{% for img in product.images.all %}"{{ img.image.url }}"{% if not forloop.last %},{% endif %}{% endfor %}]'
+              data-index="0" alt="{{ product.name }}" loading="lazy">
+            {% if product.images.all|length > 1 %}
+            <button class="img-nav left" data-product="{{ product.id }}" data-dir="-1">‹</button>
+            <button class="img-nav right" data-product="{{ product.id }}" data-dir="1">›</button>
+            <div class="image-dots">
+              {% for img in product.images.all %}
+              <span class="image-dot{% if forloop.first %} active{% endif %}" data-product="{{ product.id }}"
+                data-img-idx="{{ forloop.counter0 }}"></span>
+              {% endfor %}
+            </div>
+            {% endif %}
+            {% elif product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+            {% else %}
+            <img src="{% static 'core/images/placeholder.jpg' %}" alt="No Image" loading="lazy">
+            {% endif %}
+
+            {% if product.discount_percent > 0 %}
+            <span class="prod-card__badge prod-card__badge--sale">-{{ product.discount_percent }}%</span>
+            {% elif product.badge %}
+            <span class="prod-card__badge prod-card__badge--{{ product.badge }}">{{ product.badge }}</span>
+            {% endif %}
+
+            <!-- Hover Actions -->
+            <div class="prod-card__actions">
+              <button class="prod-card__action-btn" title="Add to wishlist"
+                onclick="this.classList.toggle('wishlisted'); this.querySelector('i').classList.toggle('fas'); this.querySelector('i').classList.toggle('far');">
+                <i class="far fa-heart"></i>
+              </button>
+              <button class="prod-card__action-btn pqv-trigger" title="Quick View"
+                onclick="openProductModal(this)"
+                data-id="{{ product.id }}"
+                data-name="{{ product.name|escapejs }}"
+                data-category="{{ product.category.name|escapejs }}"
+                data-price="{{ product.discounted_price }}"
+                data-original="{{ product.price }}"
+                data-discount="{{ product.discount_percent }}"
+                data-description="{{ product.description|escapejs }}"
+                data-stock="{{ product.stock }}"
+                data-badge="{{ product.badge }}"
+                data-auth="{{ user.is_authenticated }}"
+                data-images='[{% for img in product.images.all %}"{{ img.image.url }}"{% if not forloop.last %},{% endif %}{% endfor %}]'>
+                <i class="fas fa-expand-alt"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- INFO -->
+          <div class="prod-card__body">
+            <span class="prod-card__category">{{ product.category.name }}</span>
+            <h3 class="prod-card__title">{{ product.name }}</h3>
+            <div class="prod-card__pricing">
+              {% if product.discount_percent > 0 %}
+              <span class="prod-card__price">₹{{ product.discounted_price }}</span>
+              <span class="prod-card__price-old">₹{{ product.price }}</span>
+              {% else %}
+              <span class="prod-card__price">₹{{ product.price }}</span>
+              {% endif %}
+            </div>
+            <button class="add-to-cart" data-id="{{ product.id }}" data-name="{{ product.name }}"
+              data-price="{{ product.discounted_price }}" data-auth="{{ user.is_authenticated }}">
+              <i class="fas fa-shopping-bag"></i> <span>Add to Cart</span>
+            </button>
+          </div>
+        </div>
+        {% empty %}
+        <p style="text-align:center;color:var(--text-muted);grid-column:1/-1">No products available yet.</p>
+        {% endfor %}
+      </div>
+
+      <div class="view-all-wrapper">
+        <a href="{% url 'all_products' %}" class="view-all-btn">
+          View All Products <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════ ABOUT ═══════════ -->
+  <section id="about" class="about-section">
+    <div class="container">
+      <div class="about row">
+        <div class="about-videos" data-aos="fade-right">
+          {% if about_section %}
+          <video src="{{ about_section.video_1.url }}" autoplay muted loop playsinline></video>
+          {% if about_section.video_2 %}
+          <video src="{{ about_section.video_2.url }}" autoplay muted loop playsinline></video>
+          {% endif %}
+          {% else %}
+          <p style="color:var(--text-muted)">No About videos uploaded yet.</p>
+          {% endif %}
+        </div>
+        <div class="about-text" data-aos="fade-left">
+          <h2>About <span>Serrena Glow</span></h2>
+          {% if about_section %}
+          <p>{{ about_section.description }}</p>
+          {% else %}
+          <p>No About section content added yet.</p>
+          {% endif %}
+          <a href="#contact" class="btn-primary" style="display:inline-flex;width:auto">
+            <i class="fas fa-paper-plane"></i> Get in Touch
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ FEATURES ═══════════ -->
+  <section class="features-section">
+    <div class="container">
+      <div class="features-grid">
+        <div class="feature-card" data-aos="fade-up">
+          <div class="feature-icon"><i class="fas fa-truck"></i></div>
+          <h3>Fast Delivery</h3>
+          <p>Quick and reliable shipping to your doorstep</p>
+        </div>
+        <div class="feature-card" data-aos="fade-up">
+          <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+          <h3>Secure Payment</h3>
+          <p>100% secure and encrypted transactions</p>
+        </div>
+        <div class="feature-card" data-aos="fade-up">
+          <div class="feature-icon"><i class="fas fa-leaf"></i></div>
+          <h3>Natural Products</h3>
+          <p>Pure, organic ingredients for your skin</p>
+        </div>
+        <div class="feature-card" data-aos="fade-up">
+          <div class="feature-icon"><i class="fas fa-headset"></i></div>
+          <h3>24/7 Support</h3>
+          <p>Always here to help with your needs</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ HOME REMEDIES ═══════════ -->
+  <section id="remedies-section" class="home-remedies" style="padding:100px 0;">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-label remedy-label"><span>Natural Solutions</span></div>
+        <h2 class="section-title">Home <span class="remedy-highlight">Remedies</span></h2>
+        <p class="section-subtitle">Time-tested natural remedies passed down through generations</p>
+      </div>
+
+      <div class="card-grid">
+        {% for remedy in home_remedies %}
+        <div class="card remedy-card" data-aos="fade-up">
+          <div class="card-media">
+            {% if remedy.video %}
+            <video src="{{ remedy.video.url }}" muted loop playsinline onmouseenter="this.play()"
+              onmouseleave="this.pause()"></video>
+            {% elif remedy.image %}
+            <img src="{{ remedy.image.url }}" alt="{{ remedy.title }}" loading="lazy">
+            {% else %}
+            <img src="{% static 'core/images/placeholder.jpg' %}" alt="Remedy" loading="lazy">
+            {% endif %}
+            <span class="card-tag remedy-tag"><i class="fas fa-seedling"></i> Remedy</span>
+            <button class="card-bookmark" title="Bookmark" onclick="this.classList.toggle('active')">
+              <i class="far fa-bookmark"></i>
+            </button>
+          </div>
+          <div class="card-body">
+            <div class="card-rating">
+              <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+              <i class="fas fa-star"></i><i class="far fa-star empty"></i>
+              <span>4.0</span>
+            </div>
+            <h3>{{ remedy.title }}</h3>
+            <p>{{ remedy.description }}</p>
+            <div class="card-footer">
+              <button class="read-more-btn"
+                onclick="openModal('{{ remedy.title|escapejs }}', '{{ remedy.description|escapejs }}', '{% if remedy.image %}{{ remedy.image.url }}{% endif %}', '{% if remedy.video %}{{ remedy.video.url }}{% endif %}')">
+                Read More <i class="fas fa-arrow-right"></i>
+              </button>
+              <span class="card-meta"><i class="far fa-clock"></i> 3 min read</span>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <p style="text-align:center;color:var(--text-muted);grid-column:1/-1">No home remedies added yet.</p>
+        {% endfor %}
+      </div>
+
+      <div class="view-all-wrapper">
+        <a href="{% url 'home_remedy_list' %}" class="view-all-btn remedy-btn">
+          View All Remedies <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ TESTIMONIALS ═══════════ -->
+  <section class="testimonials-section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-label"><span>Testimonials</span></div>
+        <h2 class="section-title">What Our <span class="highlight">Customers</span> Say</h2>
+      </div>
+      <div class="testimonial-slider" id="testimonial-slider">
+        <div class="testimonial-card" id="testimonial-active">
+          <div class="quote-icon"><i class="fas fa-quote-left"></i></div>
+          <p id="testimonial-text">"Serrena Glow completely transformed my skincare routine. The home treatments are
+            easy to follow and incredibly effective!"</p>
+          <div class="testimonial-author">
+            <div class="testimonial-avatar" id="testimonial-avatar">A</div>
+            <div class="testimonial-info">
+              <h4 id="testimonial-name">Ananya S.</h4>
+              <span id="testimonial-role">Verified Customer</span>
+            </div>
+          </div>
+        </div>
+        <button class="slider-nav slider-prev" onclick="changeTestimonial(-1)"><i
+            class="fas fa-chevron-left"></i></button>
+        <button class="slider-nav slider-next" onclick="changeTestimonial(1)"><i
+            class="fas fa-chevron-right"></i></button>
+        <div class="testimonial-dots" id="testimonial-dots"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ FAQ ═══════════ -->
+  <section class="faq-section">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-label"><span>FAQ</span></div>
+        <h2 class="section-title">Frequently Asked <span class="highlight">Questions</span></h2>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item active">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            What are home treatments? <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Home treatments are expert-curated skincare routines and procedures you can perform at home using natural
+              ingredients to achieve professional results.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Are the remedies safe for all skin types? <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Yes! Our remedies use natural, gentle ingredients suitable for most skin types. We always recommend doing
+              a patch test before trying any new remedy.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            How long does delivery take? <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Standard delivery takes 3-5 business days. Express shipping options are available at checkout for faster
+              delivery.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Are products organic and cruelty-free? <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Absolutely. All Serrena Glow products are made from 100% natural and organic ingredients. We never test
+              on animals.</p>
+          </div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-question" onclick="toggleFaq(this)">
+            Can I return products if unsatisfied? <i class="fas fa-chevron-down"></i>
+          </button>
+          <div class="faq-answer">
+            <p>Yes, we offer a 30-day hassle-free return policy. If you're not satisfied, simply contact our support
+              team for a full refund.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ CONTACT ═══════════ -->
+  <section id="contact" class="contact-section">
+    <div class="container">
+      <div class="contact-grid">
+        <div class="contact-info" data-aos="fade-right">
+          <h2>Get In Touch</h2>
+          <p>Have questions about treatments, remedies, or products? We'd love to hear from you.</p>
+          <div class="contact-detail"><i class="fas fa-map-marker-alt"></i><span>Ahmedabad, Gujarat, India</span></div>
+          <div class="contact-detail"><i class="fas fa-phone"></i><span>+91 7990586615</span></div>
+          <div class="contact-detail"><i class="fas fa-envelope"></i><span>info@serrenaglow.com</span></div>
+        </div>
+        <form class="contact-form" data-aos="fade-left">
+          <div class="form-group"><input type="text" placeholder="Your Name" required></div>
+          <div class="form-group"><input type="email" placeholder="Your Email" required></div>
+          <div class="form-group"><textarea placeholder="Your Message" required></textarea></div>
+          <button type="submit" class="form-submit"><i class="fas fa-paper-plane"></i> Send Message</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ FOOTER ═══════════ -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo">Serrena <span>Glow</span></div>
+          <p>Your trusted destination for premium home treatments, natural remedies, and organic skincare products.</p>
+          <div class="footer-social">
+            <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="#" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="#" title="YouTube"><i class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <a href="#hero">Home</a>
+          <a href="#treatments-section">Treatments</a>
+          <a href="#remedies-section">Remedies</a>
+          <a href="{% url 'all_products' %}">Products</a>
+        </div>
+        <div class="footer-col">
+          <h4>Support</h4>
+          <a href="#faq">FAQ</a>
+          <a href="#contact">Contact Us</a>
+          <a href="#">Shipping Info</a>
+          <a href="#">Returns</a>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <a href="#">Privacy Policy</a>
+          <a href="#">Terms of Service</a>
+          <a href="#">Refund Policy</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2025 Serrena Glow. All rights reserved. Made with 💛</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═══════════ CART SIDEBAR ═══════════ -->
+  <div class="cart-sidebar" id="cart-sidebar">
+    <button class="close-cart" id="close-cart"><i class="fas fa-times"></i></button>
+    <h2><i class="fas fa-shopping-bag"></i> Your Cart <span class="cart-count" id="cart-count">0</span></h2>
+    <div class="cart-items" id="cart-items-container"></div>
+    <div class="cart-empty" id="cart-empty"
+      style="display:none;text-align:center;padding:40px 0;color:var(--text-muted);">
+      <i class="fas fa-shopping-bag" style="font-size:2.5rem;margin-bottom:12px;display:block;opacity:0.3"></i>
+      <p>Your cart is empty</p>
+    </div>
+    <div class="cart-total" id="cart-total-section">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span style="color:var(--text-muted);font-size:0.88rem;">Subtotal</span>
+        <span style="font-weight:700;font-size:1.1rem;color:var(--text)">₹<span id="cart-total">0</span></span>
+      </div>
+      <a href="{% url 'checkout' %}" id="checkout-btn"
+        style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;font-weight:700;font-size:0.95rem;text-decoration:none;transition:all 0.3s;border:none;cursor:pointer;">
+        <i class="fas fa-arrow-right"></i> Proceed to Checkout
+      </a>
+      <p style="text-align:center;font-size:0.75rem;color:var(--text-muted);margin-top:10px;">
+        <i class="fas fa-lock" style="margin-right:4px;"></i> Secure checkout powered by Razorpay
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══════════ READ MORE MODAL ═══════════ -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <div id="modal-media-container"></div>
+      <div class="modal-header">
+        <h2 id="modal-title"></h2>
+        <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <p id="modal-desc"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ PRODUCT QUICK-VIEW MODAL ═══════════ -->
+  <div class="pqv-overlay" id="pqv-overlay" onclick="pqvOverlayClick(event)">
+    <div class="pqv-modal" role="dialog" aria-modal="true" aria-label="Product Quick View">
+
+      <!-- Close -->
+      <button class="pqv-close" onclick="closePQV()" title="Close"><i class="fas fa-times"></i></button>
+
+      <div class="pqv-inner">
+
+        <!-- ── LEFT: Image Gallery ── -->
+        <div class="pqv-gallery">
+          <div class="pqv-main-wrap">
+            <img id="pqv-main-img" src="" alt="Product" class="pqv-main-img">
+            <button class="pqv-nav pqv-nav--prev" onclick="pqvNav(-1)" id="pqv-prev">&#8249;</button>
+            <button class="pqv-nav pqv-nav--next" onclick="pqvNav(1)"  id="pqv-next">&#8250;</button>
+            <div class="pqv-img-counter" id="pqv-img-counter"></div>
+          </div>
+          <div class="pqv-thumbs" id="pqv-thumbs"></div>
+        </div>
+
+        <!-- ── RIGHT: Product Info ── -->
+        <div class="pqv-info">
+          <div class="pqv-meta-row">
+            <span class="pqv-cat-badge" id="pqv-cat"></span>
+            <span class="pqv-prod-badge" id="pqv-badge" style="display:none"></span>
+          </div>
+          <h2 class="pqv-name" id="pqv-name"></h2>
+          <div class="pqv-stars">
+            <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+            <i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+            <span>4.5</span>
+          </div>
+          <div class="pqv-pricing" id="pqv-pricing"></div>
+          <p class="pqv-desc" id="pqv-desc"></p>
+          <div class="pqv-stock-row" id="pqv-stock"></div>
+          <button class="pqv-cart-btn" id="pqv-cart-btn" onclick="pqvAddToCart()">
+            <i class="fas fa-shopping-bag"></i> Add to Cart
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ BACK TO TOP ═══════════ -->
+  <button class="back-to-top" id="back-to-top" title="Back to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <!-- ═══════════ JAVASCRIPT ═══════════ -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+      // ── Sticky header scroll effect ──
+      const header = document.getElementById('site-header');
+      window.addEventListener('scroll', () => {
+        header.classList.toggle('scrolled', window.scrollY > 50);
+      });
+
+      // ── Mobile menu toggle ──
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const navLinks = document.getElementById('nav-links');
+      if (mobileBtn) {
+        mobileBtn.addEventListener('click', () => navLinks.classList.toggle('mobile-open'));
+        navLinks.querySelectorAll('a').forEach(a => {
+          a.addEventListener('click', () => navLinks.classList.remove('mobile-open'));
+        });
+      }
+
+      // ── Dark mode toggle ──
+      const themeToggle = document.getElementById('theme-toggle');
+      const saved = localStorage.getItem('theme');
+      if (saved) document.documentElement.setAttribute('data-theme', saved);
+      if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+          const current = document.documentElement.getAttribute('data-theme');
+          const next = current === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('theme', next);
+          themeToggle.querySelector('i').className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        });
+        if (saved === 'dark') themeToggle.querySelector('i').className = 'fas fa-sun';
+      }
+
+      // ── AOS-like scroll animations ──
+      const aosElements = document.querySelectorAll('[data-aos]');
+      const aosObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('aos-animate');
+            aosObserver.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+      aosElements.forEach(el => aosObserver.observe(el));
+
+      // ── Animated counters ──
+      document.querySelectorAll('[data-count]').forEach(el => {
+        const target = parseInt(el.dataset.count);
+        const observer = new IntersectionObserver((entries) => {
+          if (entries[0].isIntersecting) {
+            let current = 0;
+            const step = Math.max(1, Math.ceil(target / 60));
+            const timer = setInterval(() => {
+              current += step;
+              if (current >= target) { current = target; clearInterval(timer); }
+              el.textContent = current.toLocaleString() + (target >= 1000 ? '+' : '+');
+            }, 25);
+            observer.unobserve(el);
+          }
+        }, { threshold: 0.5 });
+        observer.observe(el);
+      });
+
+      // ── Back to top ──
+      const backTop = document.getElementById('back-to-top');
+      window.addEventListener('scroll', () => {
+        backTop.classList.toggle('visible', window.scrollY > 400);
+      });
+      backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+      // ── Image switch buttons + dot sync ──
+      function switchImage(productId, newIndex) {
+        const img = document.getElementById(`product-img-${productId}`);
+        if (!img) return;
+        const images = JSON.parse(img.dataset.images);
+        let index = newIndex;
+        if (index < 0) index = images.length - 1;
+        if (index >= images.length) index = 0;
+        img.src = images[index];
+        img.dataset.index = index;
+        // Sync dots
+        const card = img.closest('.prod-card') || img.closest('.product-card');
+        if (card) {
+          card.querySelectorAll('.image-dot').forEach((dot, i) => {
+            dot.classList.toggle('active', i === index);
+          });
+        }
+      }
+      document.querySelectorAll(".img-nav").forEach(button => {
+        button.addEventListener("click", function () {
+          const productId = this.dataset.product;
+          const direction = parseInt(this.dataset.dir);
+          const img = document.getElementById(`product-img-${productId}`);
+          if (!img) return;
+          switchImage(productId, parseInt(img.dataset.index) + direction);
+        });
+      });
+      // Dot click
+      document.querySelectorAll('.image-dot').forEach(dot => {
+        dot.addEventListener('click', function () {
+          switchImage(this.dataset.product, parseInt(this.dataset.imgIdx));
+        });
+      });
+
+      // ── Cart sidebar ──
+      const cartSidebar = document.getElementById("cart-sidebar");
+      const closeCart = document.getElementById("close-cart");
+      document.querySelectorAll('#cart-btn, #cart-btn-icon').forEach(btn => {
+        btn.addEventListener("click", (e) => { e.preventDefault(); cartSidebar.classList.add("active"); });
+      });
+      if (closeCart) closeCart.addEventListener("click", () => cartSidebar.classList.remove("active"));
+
+      // ── localStorage Cart ──
+      let cart = JSON.parse(localStorage.getItem('serrena_cart') || '[]');
+      window._serCart = function() { return cart; };
+
+      function saveCart() {
+        localStorage.setItem('serrena_cart', JSON.stringify(cart));
+      }
+      window.saveCart = saveCart;
+
+      function getCartTotal() {
+        return cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      }
+
+      function getCartCount() {
+        return cart.reduce((sum, item) => sum + item.quantity, 0);
+      }
+
+      document.querySelectorAll(".add-to-cart").forEach(button => {
+        button.addEventListener("click", function () {
+          const isAuth = this.getAttribute("data-auth");
+          if (isAuth !== "True") {
+            alert("🔒 Please login or register to add items to cart.");
+            window.location.href = "/accounts/login/?next=" + window.location.pathname;
+            return;
+          }
+          const itemName = this.getAttribute("data-name");
+          const itemPrice = parseInt(this.getAttribute("data-price"));
+          const itemId = this.getAttribute("data-id");
+
+          // Check if item already in cart
+          const existing = cart.find(c => c.id === itemId);
+          if (existing) {
+            existing.quantity += 1;
+          } else {
+            // Try to get image
+            const card = this.closest('.product-card');
+            let imgUrl = '';
+            if (card) {
+              const img = card.querySelector('.product-img, .product-image-wrapper img');
+              if (img) imgUrl = img.src;
+            }
+            cart.push({ id: itemId, name: itemName, price: itemPrice, quantity: 1, image: imgUrl });
+          }
+          saveCart();
+          updateCart();
+          cartSidebar.classList.add("active");
+
+          // Animated button feedback
+          this.classList.add('added');
+          this.innerHTML = '<i class="fas fa-check"></i> <span>Added!</span>';
+          setTimeout(() => {
+            this.classList.remove('added');
+            this.innerHTML = '<i class="fas fa-shopping-bag"></i> <span>Add to Cart</span>';
+          }, 1500);
+        });
+      });
+
+      function updateCart() {
+        window.updateCart = updateCart;
+        const container = document.getElementById("cart-items-container");
+        const cartTotal = document.getElementById("cart-total");
+        const cartCount = document.getElementById("cart-count");
+        const cartEmpty = document.getElementById("cart-empty");
+        const cartTotalSection = document.getElementById("cart-total-section");
+
+        container.innerHTML = "";
+        const total = getCartTotal();
+        const count = getCartCount();
+
+        if (cartCount) cartCount.textContent = count;
+        if (cartTotal) cartTotal.textContent = total.toLocaleString();
+
+        if (cart.length === 0) {
+          if (cartEmpty) cartEmpty.style.display = 'block';
+          if (cartTotalSection) cartTotalSection.style.display = 'none';
+          return;
+        }
+
+        if (cartEmpty) cartEmpty.style.display = 'none';
+        if (cartTotalSection) cartTotalSection.style.display = 'block';
+
+        cart.forEach((item, idx) => {
+          const div = document.createElement("div");
+          div.classList.add("cart-item");
+          div.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);gap:10px;';
+          div.innerHTML = `
+            <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+              ${item.image ? `<img src="${item.image}" style="width:42px;height:42px;border-radius:8px;object-fit:cover;flex-shrink:0" alt="">` : `<div style="width:42px;height:42px;border-radius:8px;background:var(--primary-glow);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="fas fa-leaf" style="color:var(--primary)"></i></div>`}
+              <div style="min-width:0">
+                <div style="font-size:0.85rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px;">${item.name}</div>
+                <div style="font-size:0.78rem;color:var(--text-muted)">₹${item.price} × ${item.quantity}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button onclick="cartQty(${idx},-1)" style="width:26px;height:26px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);cursor:pointer;font-size:0.85rem;display:flex;align-items:center;justify-content:center" title="Decrease">−</button>
+              <span style="font-size:0.82rem;font-weight:600;min-width:18px;text-align:center">${item.quantity}</span>
+              <button onclick="cartQty(${idx},1)" style="width:26px;height:26px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);cursor:pointer;font-size:0.85rem;display:flex;align-items:center;justify-content:center" title="Increase">+</button>
+              <button onclick="cartRemove(${idx})" style="background:none;border:none;color:var(--text-muted);cursor:pointer;padding:4px;font-size:0.8rem;" title="Remove"><i class="fas fa-trash-alt"></i></button>
+            </div>
+            <div style="font-weight:700;font-size:0.88rem;color:var(--primary);min-width:55px;text-align:right">₹${(item.price * item.quantity).toLocaleString()}</div>
+          `;
+          container.appendChild(div);
+        });
+      }
+
+      window.cartQty = function (idx, delta) {
+        cart[idx].quantity += delta;
+        if (cart[idx].quantity <= 0) cart.splice(idx, 1);
+        saveCart();
+        updateCart();
+      };
+
+      window.cartRemove = function (idx) {
+        cart.splice(idx, 1);
+        saveCart();
+        updateCart();
+      };
+
+      // Initial cart render
+      updateCart();
+    });
+
+    // ── Testimonial slider ──
+    const testimonials = [
+      { text: '"Serrena Glow completely transformed my skincare routine. The home treatments are easy to follow and incredibly effective!"', name: 'Ananya S.', role: 'Verified Customer', avatar: 'A' },
+      { text: '"I love the natural remedies section! Finally a website that understands the power of home remedies. Highly recommend!"', name: 'Priya M.', role: 'Regular Customer', avatar: 'P' },
+      { text: '"The products are of amazing quality and the treatments really work. My skin has never looked better. Thank you Serrena Glow!"', name: 'Riya K.', role: 'Verified Customer', avatar: 'R' },
+      { text: '"Fast delivery, great products, and the home remedy guides are so detailed. This is my go-to wellness website now!"', name: 'Meera D.', role: 'Premium Member', avatar: 'M' }
+    ];
+    let currentTestimonial = 0;
+    function renderDots() {
+      const dots = document.getElementById('testimonial-dots');
+      if (!dots) return;
+      dots.innerHTML = testimonials.map((_, i) =>
+        `<button class="testimonial-dot${i === currentTestimonial ? ' active' : ''}" onclick="goToTestimonial(${i})"></button>`
+      ).join('');
+    }
+    function showTestimonial(i) {
+      const t = testimonials[i];
+      const el = document.getElementById('testimonial-text');
+      if (el) el.textContent = t.text;
+      const n = document.getElementById('testimonial-name');
+      if (n) n.textContent = t.name;
+      const r = document.getElementById('testimonial-role');
+      if (r) r.textContent = t.role;
+      const a = document.getElementById('testimonial-avatar');
+      if (a) a.textContent = t.avatar;
+      renderDots();
+    }
+    function changeTestimonial(dir) {
+      currentTestimonial = (currentTestimonial + dir + testimonials.length) % testimonials.length;
+      showTestimonial(currentTestimonial);
+    }
+    function goToTestimonial(i) { currentTestimonial = i; showTestimonial(i); }
+    renderDots();
+    setInterval(() => changeTestimonial(1), 6000);
+
+    // ── FAQ accordion ──
+    function toggleFaq(btn) {
+      const item = btn.parentElement;
+      const wasActive = item.classList.contains('active');
+      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
+      if (!wasActive) item.classList.add('active');
+    }
+
+    // ── Modal ──
+    function openModal(title, desc, imgUrl, videoUrl) {
+      const overlay = document.getElementById('modal-overlay');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-desc').textContent = desc;
+      const mediaContainer = document.getElementById('modal-media-container');
+      mediaContainer.innerHTML = '';
+      if (videoUrl) {
+        mediaContainer.innerHTML = `<video src="${videoUrl}" controls class="modal-media" style="width:100%;max-height:300px;object-fit:cover"></video>`;
+      } else if (imgUrl) {
+        mediaContainer.innerHTML = `<img src="${imgUrl}" alt="${title}" class="modal-media" style="width:100%;max-height:300px;object-fit:cover">`;
+      }
+      overlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    document.getElementById('modal-overlay').addEventListener('click', function (e) {
+      if (e.target === this) closeModal();
+    });
+
+    // ── Product Quick-View Modal ────────────────────────────────────────────
+    var _pqv = { images: [], index: 0, id: '', name: '', price: 0, auth: false };
+
+    function openProductModal(btn) {
+      var data = btn.dataset;
+      var images = [];
+      try { images = JSON.parse(data.images || '[]'); } catch(e) {}
+
+      _pqv.images = images;
+      _pqv.index  = 0;
+      _pqv.id     = data.id;
+      _pqv.name   = data.name;
+      _pqv.price  = data.price;
+      _pqv.auth   = data.auth === 'True';
+
+      // Name
+      document.getElementById('pqv-name').textContent = data.name;
+
+      // Category badge
+      var catEl = document.getElementById('pqv-cat');
+      catEl.innerHTML = '<i class="fas fa-leaf"></i> ' + data.category;
+
+      // Product badge (new / sale / trending etc)
+      var bdgEl = document.getElementById('pqv-badge');
+      if (data.badge) {
+        bdgEl.textContent = data.badge.charAt(0).toUpperCase() + data.badge.slice(1);
+        bdgEl.style.display = 'inline-block';
+        bdgEl.className = 'pqv-prod-badge pqv-prod-badge--' + data.badge;
+      } else {
+        bdgEl.style.display = 'none';
+      }
+
+      // Pricing
+      var pricingEl = document.getElementById('pqv-pricing');
+      var disc = parseInt(data.discount || '0');
+      if (disc > 0) {
+        pricingEl.innerHTML =
+          '<span class="pqv-price">&#8377;' + parseFloat(data.price).toFixed(0) + '</span>' +
+          '<span class="pqv-price-old">&#8377;' + parseFloat(data.original).toFixed(0) + '</span>' +
+          '<span class="pqv-disc-badge">-' + disc + '%</span>';
+      } else {
+        pricingEl.innerHTML = '<span class="pqv-price">&#8377;' + parseFloat(data.price).toFixed(0) + '</span>';
+      }
+
+      // Description
+      var descEl = document.getElementById('pqv-desc');
+      descEl.textContent = data.description && data.description.trim()
+        ? data.description
+        : 'Premium quality, 100% natural ingredients. Carefully crafted for visible results.';
+
+      // Stock
+      var stockNum = parseInt(data.stock || '0');
+      var stockEl = document.getElementById('pqv-stock');
+      if (stockNum > 5) {
+        stockEl.innerHTML = '<span class="pqv-in-stock"><i class="fas fa-check-circle"></i> In Stock &mdash; Ships in 2-3 days</span>';
+      } else if (stockNum > 0) {
+        stockEl.innerHTML = '<span class="pqv-low-stock"><i class="fas fa-exclamation-circle"></i> Only ' + stockNum + ' left!</span>';
+      } else {
+        stockEl.innerHTML = '<span class="pqv-out-stock"><i class="fas fa-times-circle"></i> Out of Stock</span>';
+      }
+
+      // Cart button
+      var cartBtn = document.getElementById('pqv-cart-btn');
+      cartBtn.disabled = stockNum <= 0;
+      cartBtn.innerHTML = stockNum > 0
+        ? '<i class="fas fa-shopping-bag"></i> Add to Cart'
+        : '<i class="fas fa-ban"></i> Out of Stock';
+
+      // Gallery
+      _pqvSetImage(0);
+      _pqvBuildThumbs();
+
+      // Show
+      document.getElementById('pqv-overlay').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePQV() {
+      document.getElementById('pqv-overlay').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function pqvOverlayClick(e) {
+      if (e.target === document.getElementById('pqv-overlay')) closePQV();
+    }
+
+    function _pqvSetImage(idx) {
+      var imgs = _pqv.images;
+      if (idx < 0) idx = imgs.length - 1;
+      if (idx >= imgs.length) idx = 0;
+      _pqv.index = idx;
+
+      var mainImg = document.getElementById('pqv-main-img');
+      if (imgs.length > 0) {
+        mainImg.src = imgs[idx];
+        mainImg.style.display = '';
+      } else {
+        mainImg.src = '';
+        mainImg.style.display = 'none';
+      }
+
+      // Counter
+      var counter = document.getElementById('pqv-img-counter');
+      if (imgs.length > 1) {
+        counter.textContent = (idx + 1) + ' / ' + imgs.length;
+        counter.style.display = 'block';
+        document.getElementById('pqv-prev').style.display = 'flex';
+        document.getElementById('pqv-next').style.display = 'flex';
+      } else {
+        counter.style.display = 'none';
+        document.getElementById('pqv-prev').style.display = 'none';
+        document.getElementById('pqv-next').style.display = 'none';
+      }
+
+      // Active thumb
+      document.querySelectorAll('.pqv-thumb').forEach(function(t, i) {
+        t.classList.toggle('active', i === idx);
+      });
+    }
+
+    function _pqvBuildThumbs() {
+      var thumbs = document.getElementById('pqv-thumbs');
+      thumbs.innerHTML = '';
+      if (_pqv.images.length <= 1) { thumbs.style.display = 'none'; return; }
+      thumbs.style.display = 'flex';
+      _pqv.images.forEach(function(url, i) {
+        var t = document.createElement('img');
+        t.src = url;
+        t.className = 'pqv-thumb' + (i === 0 ? ' active' : '');
+        t.alt = 'Image ' + (i + 1);
+        t.onclick = function() { _pqvSetImage(i); };
+        thumbs.appendChild(t);
+      });
+    }
+
+    function pqvNav(dir) {
+      _pqvSetImage(_pqv.index + dir);
+    }
+
+    function pqvAddToCart() {
+      if (!_pqv.auth) {
+        alert('🔒 Please login to add items to cart.');
+        window.location.href = '/accounts/login/?next=' + window.location.pathname;
+        return;
+      }
+      var cartData = window._serCart ? window._serCart() : [];
+      var existing = cartData.find(function(c) { return c.id === _pqv.id; });
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cartData.push({
+          id: _pqv.id,
+          name: _pqv.name,
+          price: parseFloat(_pqv.price),
+          quantity: 1,
+          image: _pqv.images.length > 0 ? _pqv.images[0] : ''
+        });
+      }
+      if (window.saveCart) window.saveCart();
+      if (window.updateCart) window.updateCart();
+      var btn = document.getElementById('pqv-cart-btn');
+      btn.innerHTML = '<i class="fas fa-check"></i> Added!';
+      btn.style.background = 'linear-gradient(135deg,#22c55e,#16a34a)';
+      setTimeout(function() {
+        btn.innerHTML = '<i class="fas fa-shopping-bag"></i> Add to Cart';
+        btn.style.background = '';
+      }, 1500);
+      closePQV();
+      document.getElementById('cart-sidebar').classList.add('active');
+    }
+
+    // Keyboard: Escape closes, arrow keys navigate images
+    document.addEventListener('keydown', function(e) {
+      var overlay = document.getElementById('pqv-overlay');
+      if (!overlay.classList.contains('active')) return;
+      if (e.key === 'Escape')      closePQV();
+      if (e.key === 'ArrowLeft')   pqvNav(-1);
+      if (e.key === 'ArrowRight')  pqvNav(1);
+    });
+  </script>
+
+  <!-- ═══════════ AI CHATBOT WIDGET ═══════════ -->
+  {% include 'chatbot/widget.html' %}
+
+</body>
+
+</html>

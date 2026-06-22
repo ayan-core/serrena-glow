@@ -1,0 +1,75 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{% if editing %}Edit{% else %}Add{% endif %} Treatment{% endblock %}
+{% block page_title %}{% if editing %}Edit Treatment{% else %}Add New Treatment{% endif %}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px">
+    <a href="{% url 'dashboard_treatments' %}" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Back to Treatments</a>
+</div>
+
+<div class="form-card">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label class="form-label">Title *</label>
+            <input type="text" name="title" class="form-input" value="{{ treatment.title|default:'' }}" required>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-textarea" placeholder="Treatment description...">{{ treatment.description|default:'' }}</textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Difficulty</label>
+                <select name="difficulty" class="form-select">
+                    <option value="easy" {% if treatment.difficulty == 'easy' %}selected{% endif %}>Easy</option>
+                    <option value="medium" {% if treatment.difficulty == 'medium' %}selected{% endif %}>Medium</option>
+                    <option value="advanced" {% if treatment.difficulty == 'advanced' %}selected{% endif %}>Advanced</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Duration</label>
+                <input type="text" name="duration" class="form-input" value="{{ treatment.duration|default:'5 min' }}" placeholder="e.g. 10 min">
+            </div>
+        </div>
+
+        <label class="form-check" style="margin-bottom:20px">
+            <input type="checkbox" name="is_featured" {% if treatment.is_featured %}checked{% endif %}>
+            Featured treatment
+        </label>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Image</label>
+                <label class="form-file-label">
+                    <i class="fas fa-image"></i> Upload Image
+                    <input type="file" name="image" accept="image/*">
+                </label>
+                {% if editing and treatment.image %}
+                <div class="image-grid">
+                    <div class="image-thumb"><img src="{{ treatment.image.url }}"></div>
+                </div>
+                {% endif %}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Video</label>
+                <label class="form-file-label">
+                    <i class="fas fa-video"></i> Upload Video
+                    <input type="file" name="video" accept="video/*">
+                </label>
+                {% if editing and treatment.video %}
+                <span class="badge badge-info" style="margin-top:10px"><i class="fas fa-video"></i> Video uploaded</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:24px">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {% if editing %}Update{% else %}Create{% endif %} Treatment</button>
+            <a href="{% url 'dashboard_treatments' %}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

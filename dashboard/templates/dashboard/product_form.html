@@ -1,0 +1,249 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{% if editing %}Edit{% else %}Add{% endif %} Product{% endblock %}
+{% block page_title %}{% if editing %}Edit Product{% else %}Add New Product{% endif %}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px">
+    <a href="{% url 'dashboard_products' %}" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Back to Products</a>
+</div>
+
+{% if editing and product.images.all %}
+<!-- ── Existing Images (separate section, NOT inside the main form) ── -->
+<div class="form-card" style="margin-bottom:20px">
+    <h3 style="font-size:0.95rem;font-weight:600;color:var(--text);margin-bottom:14px;">
+        <i class="fas fa-images" style="margin-right:6px;color:var(--primary)"></i>
+        Current Images
+        <span style="font-size:0.8rem;font-weight:400;color:var(--text-muted);margin-left:6px;">(click ✕ to remove)</span>
+    </h3>
+    <div class="image-grid" id="existing-image-grid">
+        {% for img in product.images.all %}
+        <div class="image-thumb" id="img-wrap-{{ img.pk }}">
+            <img src="{{ img.image.url }}" alt="Product Image">
+            <button type="button"
+                class="delete-img"
+                title="Delete image"
+                onclick="deleteImage({{ img.pk }}, this)">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- ── Main Product Form ── -->
+<div class="form-card">
+    <form
+        method="post"
+        action="{% if editing %}{% url 'dashboard_product_edit' product.pk %}{% else %}{% url 'dashboard_product_create' %}{% endif %}"
+        enctype="multipart/form-data"
+        id="product-form">
+        {% csrf_token %}
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Product Name *</label>
+                <input type="text" name="name" class="form-input"
+                    value="{{ product.name|default:'' }}" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Category *</label>
+                <select name="category" class="form-select" required>
+                    <option value="">Select category</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}"
+                        {% if product.category_id == cat.id %}selected{% endif %}>
+                        {{ cat.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-textarea"
+                placeholder="Product description...">{{ product.description|default:'' }}</textarea>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Price (₹) *</label>
+                <input type="number" name="price" class="form-input" step="0.01"
+                    value="{{ product.price|default:'0' }}" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Discount (%)</label>
+                <input type="number" name="discount_percent" class="form-input"
+                    min="0" max="100" value="{{ product.discount_percent|default:'0' }}">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Stock Quantity</label>
+                <input type="number" name="stock" class="form-input"
+                    min="0" value="{{ product.stock|default:'10' }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Badge</label>
+                <select name="badge" class="form-select">
+                    <option value="">No Badge</option>
+                    <option value="new"      {% if product.badge == 'new'      %}selected{% endif %}>New</option>
+                    <option value="sale"     {% if product.badge == 'sale'     %}selected{% endif %}>Sale</option>
+                    <option value="trending" {% if product.badge == 'trending' %}selected{% endif %}>Trending</option>
+                    <option value="featured" {% if product.badge == 'featured' %}selected{% endif %}>Featured</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row" style="margin-bottom:20px">
+            <label class="form-check">
+                <input type="checkbox" name="is_available"
+                    {% if product.is_available or not editing %}checked{% endif %}>
+                Available for sale
+            </label>
+            <label class="form-check">
+                <input type="checkbox" name="is_featured"
+                    {% if product.is_featured %}checked{% endif %}>
+                Featured product
+            </label>
+        </div>
+
+        <!-- Upload new images -->
+        <div class="form-group">
+            <label class="form-label">
+                {% if editing %}Add More Images{% else %}Product Images{% endif %}
+            </label>
+
+            <!-- Upload zone: input overlays the full area — reliable multiple-file support -->
+            <label class="form-file-label">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <span>
+                    <strong>Click to choose images</strong> &nbsp;—&nbsp;
+                    hold <kbd style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-size:0.78rem;">Ctrl</kbd>
+                    to select multiple files at once
+                </span>
+                <input type="file" name="images" accept="image/*" multiple
+                    onchange="previewNewImages(this)">
+            </label>
+
+            <!-- Live preview of newly selected files -->
+            <div class="image-grid" id="new-image-preview" style="margin-top:12px;display:none"></div>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:24px">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-save"></i>
+                {% if editing %}Update{% else %}Create{% endif %} Product
+            </button>
+            <a href="{% url 'dashboard_products' %}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ── Image delete via fetch (avoids nested forms) ─────────────────────────────
+function deleteImage(pk, btn) {
+    if (!confirm('Delete this image?')) return;
+
+    var csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    fetch('/dashboard/products/image/' + pk + '/delete/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': csrfToken,
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(function(response) { return response.json(); })
+    .then(function(data) {
+        if (data.status === 'ok') {
+            var wrap = document.getElementById('img-wrap-' + pk);
+            if (wrap) {
+                wrap.style.transition = 'opacity 0.3s, transform 0.3s';
+                wrap.style.opacity = '0';
+                wrap.style.transform = 'scale(0.8)';
+                setTimeout(function() { wrap.remove(); }, 300);
+            }
+        } else {
+            alert('Could not delete image. Please try again.');
+        }
+    })
+    .catch(function() {
+        alert('Network error while deleting image. Please try again.');
+    });
+}
+
+// ── Live preview of newly selected images ────────────────────────────────────
+function previewNewImages(input) {
+    var container = document.getElementById('new-image-preview');
+    container.innerHTML = '';
+
+    if (!input.files || input.files.length === 0) {
+        container.style.display = 'none';
+        return;
+    }
+
+    container.style.display = 'flex';
+    container.style.flexWrap = 'wrap';
+    container.style.gap = '10px';
+    container.style.alignItems = 'flex-start';
+
+    // Count badge
+    var count = input.files.length;
+    var badge = document.createElement('div');
+    badge.style.cssText =
+        'width:100%;margin-bottom:4px;font-size:0.82rem;font-weight:600;' +
+        'color:var(--primary);display:flex;align-items:center;gap:8px;';
+    badge.innerHTML =
+        '<i class="fas fa-check-circle"></i> ' + count +
+        ' image' + (count > 1 ? 's' : '') + ' selected' +
+        ' &nbsp;<button type="button" onclick="clearImages(this)" ' +
+        'style="font-size:0.75rem;color:var(--danger);background:none;border:none;cursor:pointer;padding:0;">' +
+        '<i class="fas fa-times"></i> Clear</button>';
+    container.appendChild(badge);
+
+    // Thumbnails
+    Array.from(input.files).forEach(function(file) {
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            var wrap = document.createElement('div');
+            wrap.className = 'image-thumb';
+
+            var img = document.createElement('img');
+            img.src = e.target.result;
+            img.alt = file.name;
+
+            var label = document.createElement('span');
+            label.style.cssText =
+                'position:absolute;bottom:0;left:0;right:0;' +
+                'background:rgba(0,0,0,0.6);color:#fff;font-size:0.62rem;' +
+                'padding:3px 4px;overflow:hidden;white-space:nowrap;' +
+                'text-overflow:ellipsis;border-radius:0 0 6px 6px;';
+            label.textContent = file.name;
+
+            wrap.appendChild(img);
+            wrap.appendChild(label);
+            container.appendChild(wrap);
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+function clearImages(btn) {
+    // Reset the file input by replacing it
+    var container = document.getElementById('new-image-preview');
+    var oldInput = document.querySelector('.form-file-label input[type="file"]');
+    if (oldInput) {
+        var newInput = oldInput.cloneNode(true);
+        newInput.addEventListener('change', function() { previewNewImages(this); });
+        oldInput.parentNode.replaceChild(newInput, oldInput);
+    }
+    container.innerHTML = '';
+    container.style.display = 'none';
+}
+</script>
+{% endblock %}

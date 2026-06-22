@@ -1,0 +1,48 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{% if editing %}Edit{% else %}Add{% endif %} Remedy{% endblock %}
+{% block page_title %}{% if editing %}Edit Remedy{% else %}Add New Remedy{% endif %}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:16px">
+    <a href="{% url 'dashboard_remedies' %}" class="btn btn-outline btn-sm"><i class="fas fa-arrow-left"></i> Back</a>
+</div>
+
+<div class="form-card">
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="form-group">
+            <label class="form-label">Title *</label>
+            <input type="text" name="title" class="form-input" value="{{ remedy.title|default:'' }}" required>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-textarea">{{ remedy.description|default:'' }}</textarea>
+        </div>
+        <label class="form-check" style="margin-bottom:20px">
+            <input type="checkbox" name="is_featured" {% if remedy.is_featured %}checked{% endif %}> Featured
+        </label>
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Image</label>
+                <label class="form-file-label"><i class="fas fa-image"></i> Upload Image<input type="file" name="image"
+                        accept="image/*"></label>
+                {% if editing and remedy.image %}<div class="image-grid">
+                    <div class="image-thumb"><img src="{{ remedy.image.url }}"></div>
+                </div>{% endif %}
+            </div>
+            <div class="form-group">
+                <label class="form-label">Video</label>
+                <label class="form-file-label"><i class="fas fa-video"></i> Upload Video<input type="file" name="video"
+                        accept="video/*"></label>
+                {% if editing and remedy.video %}<span class="badge badge-info" style="margin-top:10px"><i
+                        class="fas fa-video"></i> Video uploaded</span>{% endif %}
+            </div>
+        </div>
+        <div style="display:flex;gap:12px;margin-top:24px">
+            <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> {% if editing %}Update{% else
+                %}Create{% endif %}</button>
+            <a href="{% url 'dashboard_remedies' %}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

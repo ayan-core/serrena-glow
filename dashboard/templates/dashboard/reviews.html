@@ -1,0 +1,75 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Reviews{% endblock %}
+{% block page_title %}Review Management{% endblock %}
+
+{% block content %}
+<div class="action-bar">
+    <div class="filter-group">
+        <a href="{% url 'dashboard_reviews' %}" class="btn {% if not selected_status %}btn-primary{% else %}btn-outline{% endif %} btn-sm">All</a>
+        <a href="?status=pending" class="btn {% if selected_status == 'pending' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Pending</a>
+        <a href="?status=approved" class="btn {% if selected_status == 'approved' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Approved</a>
+    </div>
+</div>
+
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Reviewer</th>
+                <th>Rating</th>
+                <th>Comment</th>
+                <th>Status</th>
+                <th>Date</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for review in reviews %}
+            <tr>
+                <td><strong>{{ review.product.name }}</strong></td>
+                <td>
+                    <div>
+                        <strong>{{ review.user_name }}</strong>
+                        <div style="font-size:0.75rem;color:var(--text-muted)">{{ review.email }}</div>
+                    </div>
+                </td>
+                <td>
+                    <div style="display:flex;gap:2px;color:#F0C040">
+                        {% for i in "12345" %}
+                        {% if forloop.counter <= review.rating %}<i class="fas fa-star"></i>{% else %}<i class="far fa-star" style="color:var(--border)"></i>{% endif %}
+                        {% endfor %}
+                    </div>
+                </td>
+                <td style="max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ review.comment }}</td>
+                <td>
+                    {% if review.is_approved %}<span class="badge badge-success">Approved</span>
+                    {% else %}<span class="badge badge-warning">Pending</span>{% endif %}
+                </td>
+                <td style="color:var(--text-muted);font-size:0.82rem">{{ review.created_at|date:"d M Y" }}</td>
+                <td>
+                    <div style="display:flex;gap:6px">
+                        <form method="post" action="{% url 'dashboard_review_toggle' review.pk %}">{% csrf_token %}
+                            <button type="submit" class="btn btn-sm {% if review.is_approved %}btn-outline{% else %}btn-success{% endif %}">
+                                {% if review.is_approved %}Revoke{% else %}<i class="fas fa-check"></i> Approve{% endif %}
+                            </button>
+                        </form>
+                        <form method="post" action="{% url 'dashboard_review_delete' review.pk %}" onsubmit="return confirm('Delete this review?')">{% csrf_token %}
+                            <button type="submit" class="btn btn-icon" style="color:var(--danger)"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7">
+                    <div class="empty-state"><i class="fas fa-star"></i>
+                        <h3>No reviews</h3>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

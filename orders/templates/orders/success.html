@@ -1,0 +1,539 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Confirmed — Serrena Glow</title>
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}?v=5">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        .success-wrapper {
+            min-height: 100vh;
+            background: var(--bg);
+            padding-top: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .success-container {
+            max-width: 700px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+            text-align: center;
+        }
+
+        /* Confetti canvas */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00B894, #00cec9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 28px;
+            animation: successPulse 0.6s ease-out;
+            box-shadow: 0 8px 30px rgba(0, 184, 148, 0.3);
+        }
+
+        .success-icon i {
+            font-size: 2.5rem;
+            color: #fff;
+            animation: checkPop 0.4s ease-out 0.3s;
+            animation-fill-mode: both;
+        }
+
+        @keyframes successPulse {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+
+            50% {
+                transform: scale(1.15);
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes checkPop {
+            0% {
+                transform: scale(0) rotate(-45deg);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1) rotate(0deg);
+                opacity: 1;
+            }
+        }
+
+        .success-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .success-title span {
+            background: linear-gradient(135deg, #00B894, #00cec9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .success-subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 36px;
+            line-height: 1.6;
+        }
+
+        /* Order info card */
+        .order-info-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            text-align: left;
+            margin-bottom: 32px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            animation: slideUp 0.5s ease-out 0.2s;
+            animation-fill-mode: both;
+        }
+
+        @keyframes slideUp {
+            0% {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+
+            100% {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .order-info-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .order-info-header h3 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .order-id-badge {
+            padding: 6px 16px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(108, 92, 231, 0.1), rgba(108, 92, 231, 0.05));
+            color: var(--primary);
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .order-items-list {
+            margin-bottom: 20px;
+        }
+
+        .order-item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .order-item-row:last-child {
+            border-bottom: none;
+        }
+
+        .order-item-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .order-item-left .item-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+        }
+
+        .order-item-left .item-name {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .order-item-left .item-qty {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .order-item-price {
+            font-weight: 700;
+            color: var(--text);
+            font-size: 0.92rem;
+        }
+
+        .order-total-row {
+            display: flex;
+            justify-content: space-between;
+            padding-top: 16px;
+            border-top: 2px dashed var(--border);
+            margin-top: 8px;
+        }
+
+        .order-total-row .total-label {
+            font-weight: 700;
+            color: var(--text);
+            font-size: 1rem;
+        }
+
+        .order-total-row .total-value {
+            font-weight: 800;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .order-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .meta-item i {
+            color: var(--primary);
+            font-size: 0.9rem;
+            margin-top: 3px;
+        }
+
+        .meta-item .meta-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+
+        .meta-item .meta-value {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* Action buttons */
+        .success-actions {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            animation: slideUp 0.5s ease-out 0.4s;
+            animation-fill-mode: both;
+        }
+
+        .success-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            text-decoration: none;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .success-btn.primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: #fff;
+        }
+
+        .success-btn.primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(108, 92, 231, 0.35);
+        }
+
+        .success-btn.outline {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .success-btn.outline:hover {
+            background: var(--primary);
+            color: #fff;
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 600px) {
+            .success-title {
+                font-size: 1.5rem;
+            }
+
+            .order-meta {
+                grid-template-columns: 1fr;
+            }
+
+            .success-actions {
+                flex-direction: column;
+            }
+
+            .success-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ═══════════ NAVBAR ═══════════ -->
+    <header id="site-header">
+        <nav class="nav-container">
+            <a href="{% url 'home' %}" class="logo">Serrena <span>Glow</span></a>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><a href="{% url 'all_products' %}">Products</a></li>
+                {% if user.is_authenticated %}
+                <li><a href="{% url 'my_orders' %}">My Orders</a></li>
+                <li class="auth-text">Hi, {{ user.username }} 💫</li>
+                <li><a href="{% url 'logout' %}" class="auth-btn">Logout</a></li>
+                {% endif %}
+            </ul>
+            <div class="icone">
+                <button class="theme-toggle" id="theme-toggle" title="Toggle dark mode"><i
+                        class="fas fa-moon"></i></button>
+                <button class="mobile-menu-btn" id="mobile-menu-btn" title="Menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- ═══════════ SUCCESS ═══════════ -->
+    <div class="success-wrapper">
+        <div class="success-container">
+
+            <div class="success-icon">
+                <i class="fas fa-check"></i>
+            </div>
+
+            <h1 class="success-title">Payment <span>Successful!</span></h1>
+            <p class="success-subtitle">
+                Thank you for your purchase, <strong>{{ user.username }}</strong>! 🎉<br>
+                Your order has been placed and is being processed. You'll receive updates soon.
+            </p>
+
+            <!-- Order Details Card -->
+            <div class="order-info-card">
+                <div class="order-info-header">
+                    <h3><i class="fas fa-receipt"></i> Order Details</h3>
+                    <span class="order-id-badge">Order #{{ order.id }}</span>
+                </div>
+
+                <div class="order-items-list">
+                    {% for item in order.items.all %}
+                    <div class="order-item-row">
+                        <div class="order-item-left">
+                            <div class="item-icon"><i class="fas fa-leaf"></i></div>
+                            <div>
+                                <div class="item-name">{{ item.product.name }}</div>
+                                <div class="item-qty">Qty: {{ item.quantity }}</div>
+                            </div>
+                        </div>
+                        <span class="order-item-price">₹{{ item.subtotal }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="order-total-row">
+                    <span class="total-label">Total Paid</span>
+                    <span class="total-value">₹{{ order.total_price }}</span>
+                </div>
+
+                <div class="order-meta">
+                    <div class="meta-item">
+                        <i class="fas fa-credit-card"></i>
+                        <div>
+                            <div class="meta-label">Payment</div>
+                            <div class="meta-value" style="color:#00B894">✓ Verified</div>
+                        </div>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-clock"></i>
+                        <div>
+                            <div class="meta-label">Status</div>
+                            <div class="meta-value">{{ order.status }}</div>
+                        </div>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-calendar-alt"></i>
+                        <div>
+                            <div class="meta-label">Date</div>
+                            <div class="meta-value">{{ order.created_at|date:"d M Y, h:i A" }}</div>
+                        </div>
+                    </div>
+                    <div class="meta-item">
+                        <i class="fas fa-map-marker-alt"></i>
+                        <div>
+                            <div class="meta-label">Delivery</div>
+                            <div class="meta-value">
+                                {% if order.shipping_city %}{{ order.shipping_city }}, {{ order.shipping_state }}{% else
+                                %}—{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="success-actions">
+                <a href="{% url 'my_orders' %}" class="success-btn outline">
+                    <i class="fas fa-list"></i> View My Orders
+                </a>
+                <a href="{% url 'all_products' %}" class="success-btn primary">
+                    <i class="fas fa-shopping-bag"></i> Continue Shopping
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // ── Theme ──
+        const saved = localStorage.getItem('theme');
+        if (saved) document.documentElement.setAttribute('data-theme', saved);
+        const themeToggle = document.getElementById('theme-toggle');
+        if (themeToggle) {
+            if (saved === 'dark') themeToggle.querySelector('i').className = 'fas fa-sun';
+            themeToggle.addEventListener('click', () => {
+                const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', next);
+                localStorage.setItem('theme', next);
+                themeToggle.querySelector('i').className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            });
+        }
+
+        // ── Header ──
+        const header = document.getElementById('site-header');
+        window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 50));
+
+        // ── Mobile menu ──
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const navLinks = document.getElementById('nav-links');
+        if (mobileBtn) {
+            mobileBtn.addEventListener('click', () => navLinks.classList.toggle('mobile-open'));
+        }
+
+        // ── Confetti Effect ──
+        (function () {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#6C5CE7', '#A29BFE', '#00B894', '#FDCB6E', '#E17055', '#0984E3', '#fd79a8', '#00cec9'];
+            const pieces = [];
+            const NUM = 150;
+
+            for (let i = 0; i < NUM; i++) {
+                pieces.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    w: Math.random() * 10 + 4,
+                    h: Math.random() * 6 + 3,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vx: (Math.random() - 0.5) * 3,
+                    vy: Math.random() * 3 + 2,
+                    rot: Math.random() * 360,
+                    rv: (Math.random() - 0.5) * 8,
+                    opacity: 1,
+                });
+            }
+
+            let frame = 0;
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                frame++;
+
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.rv;
+                    if (frame > 120) p.opacity -= 0.008;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.globalAlpha = Math.max(0, p.opacity);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+
+                if (frame < 300 && pieces.some(p => p.opacity > 0)) {
+                    requestAnimationFrame(animate);
+                } else {
+                    canvas.remove();
+                }
+            }
+            animate();
+
+            window.addEventListener('resize', () => {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            });
+        })();
+    </script>
+</body>
+
+</html>

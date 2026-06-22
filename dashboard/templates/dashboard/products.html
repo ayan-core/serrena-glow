@@ -1,0 +1,105 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Products{% endblock %}
+{% block page_title %}Product Management{% endblock %}
+
+{% block content %}
+<div class="action-bar">
+    <div class="filter-group">
+        <form class="search-box" method="get">
+            <i class="fas fa-search"></i>
+            <input type="text" name="q" value="{{ q }}" placeholder="Search products...">
+        </form>
+        <form method="get" style="display:flex;gap:8px">
+            <select class="form-select" name="category" onchange="this.form.submit()"
+                style="padding:8px 32px 8px 12px;font-size:0.85rem;min-width:160px;border-radius:8px;border:1px solid var(--border);background:var(--surface);color:var(--text)">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                <option value="{{ cat.id }}" {% if selected_category == cat.id|stringformat:"d" %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+    <a href="{% url 'dashboard_product_create' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Product</a>
+</div>
+
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Featured</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for product in products %}
+            <tr>
+                <td>
+                    <div style="display:flex;align-items:center;gap:12px">
+                        {% if product.images.first %}
+                        <img src="{{ product.images.first.image.url }}"
+                            style="width:44px;height:44px;border-radius:8px;object-fit:cover">
+                        {% else %}
+                        <div
+                            style="width:44px;height:44px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--text-muted)">
+                            <i class="fas fa-image"></i>
+                        </div>
+                        {% endif %}
+                        <div>
+                            <strong>{{ product.name }}</strong>
+                            {% if product.badge %}<span class="badge badge-primary" style="margin-left:6px">{{
+                                product.badge|upper }}</span>{% endif %}
+                        </div>
+                    </div>
+                </td>
+                <td><span class="badge badge-muted">{{ product.category.name }}</span></td>
+                <td>
+                    <strong>₹{{ product.price }}</strong>
+                    {% if product.discount_percent > 0 %}
+                    <span class="badge badge-danger" style="margin-left:4px">-{{ product.discount_percent }}%</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if product.stock > 5 %}<span class="badge badge-success">{{ product.stock }} in stock</span>
+                    {% elif product.stock > 0 %}<span class="badge badge-warning">{{ product.stock }} left</span>
+                    {% else %}<span class="badge badge-danger">Out of stock</span>{% endif %}
+                </td>
+                <td>
+                    {% if product.is_available %}<span class="badge badge-success">Active</span>
+                    {% else %}<span class="badge badge-danger">Inactive</span>{% endif %}
+                </td>
+                <td>
+                    {% if product.is_featured %}<i class="fas fa-star" style="color:var(--warning)"></i>
+                    {% else %}<i class="far fa-star" style="color:var(--text-muted)"></i>{% endif %}
+                </td>
+                <td>
+                    <div style="display:flex;gap:6px">
+                        <a href="{% url 'dashboard_product_edit' product.pk %}" class="btn btn-outline btn-icon"
+                            title="Edit"><i class="fas fa-pen"></i></a>
+                        <form method="post" action="{% url 'dashboard_product_delete' product.pk %}"
+                            onsubmit="return confirm('Delete this product?')">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-icon" style="color:var(--danger)" title="Delete"><i
+                                    class="fas fa-trash"></i></button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7">
+                    <div class="empty-state"><i class="fas fa-box-open"></i>
+                        <h3>No products found</h3>
+                        <p>Add your first product to get started</p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

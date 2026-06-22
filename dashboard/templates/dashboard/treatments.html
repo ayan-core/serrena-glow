@@ -1,0 +1,82 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Treatments{% endblock %}
+{% block page_title %}Treatment Management{% endblock %}
+
+{% block content %}
+<div class="action-bar">
+    <form class="search-box" method="get">
+        <i class="fas fa-search"></i>
+        <input type="text" name="q" value="{{ q }}" placeholder="Search treatments...">
+    </form>
+    <a href="{% url 'dashboard_treatment_create' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Add
+        Treatment</a>
+</div>
+
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Treatment</th>
+                <th>Difficulty</th>
+                <th>Duration</th>
+                <th>Featured</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in treatments %}
+            <tr>
+                <td>
+                    <div style="display:flex;align-items:center;gap:12px">
+                        {% if t.image %}
+                        <img src="{{ t.image.url }}" style="width:44px;height:44px;border-radius:8px;object-fit:cover">
+                        {% else %}
+                        <div
+                            style="width:44px;height:44px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--text-muted)">
+                            <i class="fas fa-spa"></i></div>
+                        {% endif %}
+                        <div>
+                            <strong>{{ t.title }}</strong>
+                            {% if t.video %}<span class="badge badge-info" style="margin-left:6px"><i
+                                    class="fas fa-video"></i> Video</span>{% endif %}
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    {% if t.difficulty == 'easy' %}<span class="badge badge-success">Easy</span>
+                    {% elif t.difficulty == 'medium' %}<span class="badge badge-warning">Medium</span>
+                    {% else %}<span class="badge badge-danger">Advanced</span>{% endif %}
+                </td>
+                <td><span style="color:var(--text-muted)"><i class="far fa-clock"></i> {{ t.duration }}</span></td>
+                <td>
+                    {% if t.is_featured %}<i class="fas fa-star" style="color:var(--warning)"></i>
+                    {% else %}<i class="far fa-star" style="color:var(--text-muted)"></i>{% endif %}
+                </td>
+                <td style="color:var(--text-muted);font-size:0.82rem">{{ t.created_at|date:"d M Y" }}</td>
+                <td>
+                    <div style="display:flex;gap:6px">
+                        <a href="{% url 'dashboard_treatment_edit' t.pk %}" class="btn btn-outline btn-icon"
+                            title="Edit"><i class="fas fa-pen"></i></a>
+                        <form method="post" action="{% url 'dashboard_treatment_delete' t.pk %}"
+                            onsubmit="return confirm('Delete this treatment?')">{% csrf_token %}
+                            <button type="submit" class="btn btn-icon" style="color:var(--danger)" title="Delete"><i
+                                    class="fas fa-trash"></i></button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6">
+                    <div class="empty-state"><i class="fas fa-spa"></i>
+                        <h3>No treatments</h3>
+                        <p>Add your first treatment</p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

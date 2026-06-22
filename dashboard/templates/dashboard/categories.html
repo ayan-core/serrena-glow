@@ -1,0 +1,67 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Categories{% endblock %}
+{% block page_title %}Category Management{% endblock %}
+
+{% block content %}
+<div class="action-bar">
+    <h3 style="font-size:0.95rem;color:var(--text-secondary)">{{ categories|length }} categories</h3>
+    <form method="post" style="display:flex;gap:8px">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="create">
+        <input type="text" name="name" class="form-input" placeholder="New category name..." required
+            style="width:220px;padding:8px 14px;font-size:0.85rem">
+        <button type="submit" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Add</button>
+    </form>
+</div>
+
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Products</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for cat in categories %}
+            <tr>
+                <td>#{{ cat.id }}</td>
+                <td><strong>{{ cat.name }}</strong></td>
+                <td><span class="badge badge-muted">{{ cat.products.count }} products</span></td>
+                <td>
+                    {% if cat.is_active %}<span class="badge badge-success">Active</span>
+                    {% else %}<span class="badge badge-danger">Inactive</span>{% endif %}
+                </td>
+                <td>
+                    <div style="display:flex;gap:6px">
+                        <form method="post">{% csrf_token %}<input type="hidden" name="action" value="toggle"><input
+                                type="hidden" name="id" value="{{ cat.id }}">
+                            <button type="submit" class="btn btn-outline btn-sm">{% if cat.is_active %}Deactivate{% else
+                                %}Activate{% endif %}</button>
+                        </form>
+                        <form method="post" onsubmit="return confirm('Delete this category and all its products?')">{%
+                            csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden"
+                                name="id" value="{{ cat.id }}">
+                            <button type="submit" class="btn btn-sm" style="color:var(--danger)"><i
+                                    class="fas fa-trash"></i></button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">
+                    <div class="empty-state"><i class="fas fa-tags"></i>
+                        <h3>No categories</h3>
+                        <p>Create your first category above</p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

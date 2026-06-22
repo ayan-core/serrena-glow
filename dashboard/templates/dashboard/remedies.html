@@ -1,0 +1,69 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Home Remedies{% endblock %}
+{% block page_title %}Home Remedy Management{% endblock %}
+
+{% block content %}
+<div class="action-bar">
+    <h3 style="font-size:0.95rem;color:var(--text-secondary)">{{ remedies|length }} remedies</h3>
+    <a href="{% url 'dashboard_remedy_create' %}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Remedy</a>
+</div>
+
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Remedy</th>
+                <th>Featured</th>
+                <th>Media</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in remedies %}
+            <tr>
+                <td>
+                    <div style="display:flex;align-items:center;gap:12px">
+                        {% if r.image %}
+                        <img src="{{ r.image.url }}" style="width:44px;height:44px;border-radius:8px;object-fit:cover">
+                        {% else %}
+                        <div
+                            style="width:44px;height:44px;border-radius:8px;background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--text-muted)">
+                            <i class="fas fa-seedling"></i></div>
+                        {% endif %}
+                        <strong>{{ r.title }}</strong>
+                    </div>
+                </td>
+                <td>{% if r.is_featured %}<i class="fas fa-star" style="color:var(--warning)"></i>{% else %}<i
+                        class="far fa-star" style="color:var(--text-muted)"></i>{% endif %}</td>
+                <td>
+                    {% if r.image %}<span class="badge badge-success"><i class="fas fa-image"></i></span>{% endif %}
+                    {% if r.video %}<span class="badge badge-info"><i class="fas fa-video"></i></span>{% endif %}
+                </td>
+                <td style="color:var(--text-muted);font-size:0.82rem">{{ r.created_at|date:"d M Y" }}</td>
+                <td>
+                    <div style="display:flex;gap:6px">
+                        <a href="{% url 'dashboard_remedy_edit' r.pk %}" class="btn btn-outline btn-icon"
+                            title="Edit"><i class="fas fa-pen"></i></a>
+                        <form method="post" action="{% url 'dashboard_remedy_delete' r.pk %}"
+                            onsubmit="return confirm('Delete?')">{% csrf_token %}
+                            <button type="submit" class="btn btn-icon" style="color:var(--danger)"><i
+                                    class="fas fa-trash"></i></button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">
+                    <div class="empty-state"><i class="fas fa-seedling"></i>
+                        <h3>No remedies</h3>
+                        <p>Add your first home remedy</p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

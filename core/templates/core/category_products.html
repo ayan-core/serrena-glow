@@ -1,0 +1,532 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description"
+    content="Shop all premium skincare products at Serrena Glow — natural and organic beauty essentials.">
+  <title>All Products — Serrena Glow</title>
+  <link rel="stylesheet" href="{% static 'core/css/style.css' %}?v=4">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+
+<body>
+
+  <!-- ═══════════ NAVBAR ═══════════ -->
+  <header id="site-header">
+    <nav class="nav-container">
+      <a href="{% url 'home' %}" class="logo">Serrena <span>Glow</span></a>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="{% url 'home' %}">Home</a></li>
+        <li><a href="{% url 'treatment_list' %}">Treatments</a></li>
+        <li><a href="{% url 'home_remedy_list' %}">Remedies</a></li>
+        <li><a href="{% url 'all_products' %}" class="active">Products</a></li>
+        <li><a href="#" id="cart-btn"><i class="fas fa-shopping-bag"></i> Cart</a></li>
+        {% if user.is_authenticated %}
+        <li><a href="{% url 'my_orders' %}"><i class="fas fa-receipt"></i> My Orders</a></li>
+        <li class="auth-text">Hi, {{ user.username }} 💫</li>
+        <li><a href="{% url 'logout' %}" class="auth-btn">Logout</a></li>
+        {% else %}
+        <li><a href="{% url 'login' %}" class="auth-btn"
+            style="background:transparent;border:1.5px solid var(--primary);color:var(--primary)">Login</a></li>
+        <li><a href="{% url 'register' %}" class="auth-btn">Register</a></li>
+        {% endif %}
+      </ul>
+      <div class="icone">
+        <button class="theme-toggle" id="theme-toggle" title="Toggle dark mode"><i class="fas fa-moon"></i></button>
+        <a href="#" id="cart-btn-icon" class="fas fa-shopping-bag" title="Cart"></a>
+        <button class="mobile-menu-btn" id="mobile-menu-btn"
+          title="Menu"><span></span><span></span><span></span></button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ═══════════ PAGE HEADER ═══════════ -->
+  <div class="page-header">
+    <div class="container">
+      <h1>Our Premium <span style="color:var(--primary)">Collection</span></h1>
+      <p>Explore our full range of natural skincare products — crafted for every skin type</p>
+      <div class="breadcrumb">
+        <a href="{% url 'home' %}">Home</a><span>/</span><span>All Products</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ SEARCH & FILTERS ═══════════ -->
+  <div style="padding:40px 0 0;background:var(--bg)">
+    <div class="container">
+      <div class="search-wrapper">
+        <input type="text" class="search-input" id="search-input" placeholder="Search products by name...">
+        <i class="fas fa-search search-icon"></i>
+      </div>
+
+      <!-- Category Filter Tabs -->
+      <div class="filter-tabs" id="filter-tabs">
+        <button class="filter-tab active" data-filter="all">All Categories</button>
+        {% for category, products in category_products.items %}
+        <button class="filter-tab" data-filter="{{ category.name|lower }}">{{ category.name }}</button>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ ALL PRODUCTS ═══════════ -->
+  <section class="page-content" style="background:var(--bg);padding-bottom:100px">
+    <div class="container" id="products-container">
+      {% for category, products in category_products.items %}
+      <div class="category-section" data-category="{{ category.name|lower }}">
+        <h3 class="menu-category" data-aos="fade-up">{{ category.name }}</h3>
+        <div class="menu-grid">
+          {% for product in products %}
+          <div class="product-card" data-aos="fade-up" data-name="{{ product.name|lower }}">
+            <!-- IMAGE AREA -->
+            <div class="product-image-wrapper">
+              {% if product.images.all %}
+              <img id="product-img-{{ product.id }}" class="product-img" src="{{ product.images.all.0.image.url }}"
+                data-images='[{% for img in product.images.all %}"{{ img.image.url }}"{% if not forloop.last %},{% endif %}{% endfor %}]'
+                data-index="0" alt="{{ product.name }}" loading="lazy">
+              {% if product.images.all|length > 1 %}
+              <button class="img-nav left" data-product="{{ product.id }}" data-dir="-1">‹</button>
+              <button class="img-nav right" data-product="{{ product.id }}" data-dir="1">›</button>
+              <div class="image-dots">
+                {% for img in product.images.all %}
+                <span class="image-dot{% if forloop.first %} active{% endif %}" data-product="{{ product.id }}"
+                  data-img-idx="{{ forloop.counter0 }}"></span>
+                {% endfor %}
+              </div>
+              {% endif %}
+              {% elif product.image %}
+              <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+              {% else %}
+              <img src="{% static 'core/images/placeholder.jpg' %}" alt="No Image" loading="lazy">
+              {% endif %}
+
+              <!-- Category Badge -->
+              <span class="product-badge"><i class="fas fa-leaf"></i> {{ category.name }}</span>
+
+              <!-- Quick Actions -->
+              <div class="product-actions">
+                <button class="product-action-btn" title="Add to wishlist"
+                  onclick="this.classList.toggle('wishlisted'); this.querySelector('i').classList.toggle('fas'); this.querySelector('i').classList.toggle('far');">
+                  <i class="far fa-heart"></i>
+                </button>
+                <button class="product-action-btn" title="Quick view"
+                  onclick="openProductModal('{{ product.name|escapejs }}', '₹{{ product.price }}', '{{ category.name|escapejs }}', '{% if product.images.all %}{{ product.images.all.0.image.url }}{% endif %}')">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+
+              <!-- Quick View Overlay -->
+              <div class="quick-view-overlay">
+                <button class="quick-view-btn"
+                  onclick="openProductModal('{{ product.name|escapejs }}', '₹{{ product.price }}', '{{ category.name|escapejs }}', '{% if product.images.all %}{{ product.images.all.0.image.url }}{% endif %}')">
+                  <i class="fas fa-expand"></i> Quick View
+                </button>
+              </div>
+            </div>
+
+            <!-- PRODUCT INFO -->
+            <div class="product-info">
+              <div class="product-rating">
+                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
+                <i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                <span>(4.5)</span>
+              </div>
+              <div class="product-info-header">
+                <h4>{{ product.name }}</h4>
+              </div>
+              <div class="product-price-row">
+                <p class="price"><span class="price-currency">₹</span>{{ product.price }}</p>
+                <div class="product-availability">
+                  <span class="availability-dot"></span> In Stock
+                </div>
+              </div>
+              <button class="add-to-cart" data-id="{{ product.id }}" data-name="{{ product.name }}"
+                data-price="{{ product.price }}" data-auth="{{ user.is_authenticated }}">
+                <i class="fas fa-shopping-bag"></i> <span>Add to Cart</span>
+              </button>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+
+      <!-- Empty state for search -->
+      <div id="no-results" style="display:none;text-align:center;padding:80px 0;color:var(--text-muted)">
+        <i class="fas fa-search" style="font-size:2.5rem;margin-bottom:16px;opacity:0.3;display:block"></i>
+        <h3 style="font-family:'Playfair Display',serif;font-size:1.4rem;color:var(--text);margin-bottom:8px">No
+          products found</h3>
+        <p>Try searching with a different keyword</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════ FOOTER ═══════════ -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="logo">Serrena <span>Glow</span></div>
+          <p>Your trusted destination for premium home treatments, natural remedies, and organic skincare products.</p>
+          <div class="footer-social">
+            <a href="#" title="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="#" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" title="Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="#" title="YouTube"><i class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Quick Links</h4>
+          <a href="{% url 'home' %}">Home</a>
+          <a href="{% url 'treatment_list' %}">Treatments</a>
+          <a href="{% url 'home_remedy_list' %}">Remedies</a>
+          <a href="{% url 'all_products' %}">Products</a>
+        </div>
+        <div class="footer-col">
+          <h4>Support</h4>
+          <a href="#">FAQ</a><a href="#">Contact Us</a><a href="#">Shipping</a><a href="#">Returns</a>
+        </div>
+        <div class="footer-col">
+          <h4>Legal</h4>
+          <a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Refund Policy</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2025 Serrena Glow. All rights reserved. Made with 💛</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═══════════ CART SIDEBAR ═══════════ -->
+  <div class="cart-sidebar" id="cart-sidebar">
+    <button class="close-cart" id="close-cart"><i class="fas fa-times"></i></button>
+    <h2><i class="fas fa-shopping-bag"></i> Your Cart <span class="cart-count" id="cart-count">0</span></h2>
+    <div class="cart-items" id="cart-items-container"></div>
+    <div class="cart-empty" id="cart-empty"
+      style="display:none;text-align:center;padding:40px 0;color:var(--text-muted);">
+      <i class="fas fa-shopping-bag" style="font-size:2.5rem;margin-bottom:12px;display:block;opacity:0.3"></i>
+      <p>Your cart is empty</p>
+    </div>
+    <div class="cart-total" id="cart-total-section">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <span style="color:var(--text-muted);font-size:0.88rem;">Subtotal</span>
+        <span style="font-weight:700;font-size:1.1rem;color:var(--text)">₹<span id="cart-total">0</span></span>
+      </div>
+      <a href="{% url 'checkout' %}" id="checkout-btn"
+        style="display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;border-radius:12px;background:linear-gradient(135deg,var(--primary),var(--primary-light));color:#fff;font-weight:700;font-size:0.95rem;text-decoration:none;transition:all 0.3s;border:none;cursor:pointer;">
+        <i class="fas fa-arrow-right"></i> Proceed to Checkout
+      </a>
+      <p style="text-align:center;font-size:0.75rem;color:var(--text-muted);margin-top:10px;">
+        <i class="fas fa-lock" style="margin-right:4px;"></i> Secure checkout powered by Razorpay
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══════════ PRODUCT MODAL ═══════════ -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal">
+      <div id="modal-media-container"></div>
+      <div class="modal-header">
+        <h2 id="modal-title"></h2>
+        <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="modal-body">
+        <p id="modal-desc"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ BACK TO TOP ═══════════ -->
+  <button class="back-to-top" id="back-to-top"><i class="fas fa-chevron-up"></i></button>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+      // ── Header scroll ──
+      const header = document.getElementById('site-header');
+      window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 50));
+
+      // ── Mobile menu ──
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const navLinks = document.getElementById('nav-links');
+      if (mobileBtn) {
+        mobileBtn.addEventListener('click', () => navLinks.classList.toggle('mobile-open'));
+        navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('mobile-open')));
+      }
+
+      // ── Dark mode ──
+      const themeToggle = document.getElementById('theme-toggle');
+      const saved = localStorage.getItem('theme');
+      if (saved) document.documentElement.setAttribute('data-theme', saved);
+      if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+          const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('theme', next);
+          themeToggle.querySelector('i').className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        });
+        if (saved === 'dark') themeToggle.querySelector('i').className = 'fas fa-sun';
+      }
+
+      // ── AOS ──
+      const aosObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('aos-animate'); aosObserver.unobserve(entry.target); } });
+      }, { threshold: 0.1 });
+      document.querySelectorAll('[data-aos]').forEach(el => aosObserver.observe(el));
+
+      // ── Back to top ──
+      const backTop = document.getElementById('back-to-top');
+      window.addEventListener('scroll', () => backTop.classList.toggle('visible', window.scrollY > 400));
+      backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+      // ── Image switcher with dot sync ──
+      function switchImage(productId, newIndex) {
+        const img = document.getElementById(`product-img-${productId}`);
+        if (!img) return;
+        const images = JSON.parse(img.dataset.images);
+        let index = newIndex;
+        if (index < 0) index = images.length - 1;
+        if (index >= images.length) index = 0;
+        img.src = images[index];
+        img.dataset.index = index;
+        const card = img.closest('.product-card');
+        if (card) {
+          card.querySelectorAll('.image-dot').forEach((dot, i) => {
+            dot.classList.toggle('active', i === index);
+          });
+        }
+      }
+      document.querySelectorAll(".img-nav").forEach(button => {
+        button.addEventListener("click", function () {
+          const productId = this.dataset.product;
+          const direction = parseInt(this.dataset.dir);
+          const img = document.getElementById(`product-img-${productId}`);
+          if (!img) return;
+          switchImage(productId, parseInt(img.dataset.index) + direction);
+        });
+      });
+      document.querySelectorAll('.image-dot').forEach(dot => {
+        dot.addEventListener('click', function () {
+          switchImage(this.dataset.product, parseInt(this.dataset.imgIdx));
+        });
+      });
+
+      // ── Live Search ──
+      const searchInput = document.getElementById('search-input');
+      const noResults = document.getElementById('no-results');
+      if (searchInput) {
+        searchInput.addEventListener('input', function () {
+          const q = this.value.toLowerCase().trim();
+          let visibleCount = 0;
+          document.querySelectorAll('.product-card').forEach(card => {
+            const name = card.getAttribute('data-name') || '';
+            const show = !q || name.includes(q);
+            card.style.display = show ? '' : 'none';
+            if (show) visibleCount++;
+          });
+          // Show/hide category headings based on visible cards
+          document.querySelectorAll('.category-section').forEach(section => {
+            const cards = section.querySelectorAll('.product-card');
+            const hasVisible = Array.from(cards).some(c => c.style.display !== 'none');
+            section.style.display = hasVisible ? '' : 'none';
+          });
+          noResults.style.display = visibleCount === 0 ? 'block' : 'none';
+        });
+
+        // Auto-fill search from URL ?search= parameter (from chatbot links)
+        const urlParams = new URLSearchParams(window.location.search);
+        const searchQuery = urlParams.get('search');
+        if (searchQuery) {
+          searchInput.value = searchQuery;
+          searchInput.dispatchEvent(new Event('input'));
+          // Scroll to the products section
+          setTimeout(() => {
+            const productsContainer = document.getElementById('products-container');
+            if (productsContainer) {
+              productsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          }, 300);
+        }
+      }
+
+      // ── Category Filters ──
+      document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.addEventListener('click', function () {
+          document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+          this.classList.add('active');
+          const filter = this.dataset.filter;
+          document.querySelectorAll('.category-section').forEach(section => {
+            if (filter === 'all' || section.dataset.category === filter) {
+              section.style.display = '';
+            } else {
+              section.style.display = 'none';
+            }
+          });
+          // Clear search when switching category
+          if (searchInput) searchInput.value = '';
+        });
+      });
+
+      // ── Cart ──
+      const cartSidebar = document.getElementById("cart-sidebar");
+      const closeCart = document.getElementById("close-cart");
+      document.querySelectorAll('#cart-btn, #cart-btn-icon').forEach(btn => {
+        btn.addEventListener("click", (e) => { e.preventDefault(); cartSidebar.classList.add("active"); });
+      });
+      if (closeCart) closeCart.addEventListener("click", () => cartSidebar.classList.remove("active"));
+
+      // ── localStorage cart ──
+      let cart = JSON.parse(localStorage.getItem('serrena_cart') || '[]');
+
+      function saveCart() {
+        localStorage.setItem('serrena_cart', JSON.stringify(cart));
+      }
+
+      function getCartTotal() {
+        return cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      }
+
+      function getCartCount() {
+        return cart.reduce((sum, item) => sum + item.quantity, 0);
+      }
+
+      document.querySelectorAll(".add-to-cart").forEach(button => {
+        button.addEventListener("click", function () {
+          const isAuth = this.getAttribute("data-auth");
+          if (isAuth !== "True") {
+            alert("🔒 Please login or register to add items to cart.");
+            window.location.href = "/accounts/login/?next=" + window.location.pathname;
+            return;
+          }
+          const itemName = this.getAttribute("data-name");
+          const itemPrice = parseInt(this.getAttribute("data-price"));
+          const itemId = this.getAttribute("data-id");
+
+          const existing = cart.find(c => c.id === itemId);
+          if (existing) {
+            existing.quantity += 1;
+          } else {
+            const card = this.closest('.product-card');
+            let imgUrl = '';
+            if (card) {
+              const img = card.querySelector('.product-img, .product-image-wrapper img');
+              if (img) imgUrl = img.src;
+            }
+            cart.push({ id: itemId, name: itemName, price: itemPrice, quantity: 1, image: imgUrl });
+          }
+          saveCart();
+          updateCart();
+          cartSidebar.classList.add("active");
+
+          this.classList.add('added');
+          this.innerHTML = '<i class="fas fa-check"></i> <span>Added!</span>';
+          setTimeout(() => {
+            this.classList.remove('added');
+            this.innerHTML = '<i class="fas fa-shopping-bag"></i> <span>Add to Cart</span>';
+          }, 1500);
+        });
+      });
+
+      function updateCart() {
+        const container = document.getElementById("cart-items-container");
+        const cartTotal = document.getElementById("cart-total");
+        const cartCount = document.getElementById("cart-count");
+        const cartEmpty = document.getElementById("cart-empty");
+        const cartTotalSection = document.getElementById("cart-total-section");
+
+        container.innerHTML = "";
+        const total = getCartTotal();
+        const count = getCartCount();
+
+        if (cartCount) cartCount.textContent = count;
+        if (cartTotal) cartTotal.textContent = total.toLocaleString();
+
+        if (cart.length === 0) {
+          if (cartEmpty) cartEmpty.style.display = 'block';
+          if (cartTotalSection) cartTotalSection.style.display = 'none';
+          return;
+        }
+
+        if (cartEmpty) cartEmpty.style.display = 'none';
+        if (cartTotalSection) cartTotalSection.style.display = 'block';
+
+        cart.forEach((item, idx) => {
+          const div = document.createElement("div");
+          div.classList.add("cart-item");
+          div.style.cssText = 'display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);gap:10px;';
+          div.innerHTML = `
+            <div style="display:flex;align-items:center;gap:10px;flex:1;min-width:0;">
+              ${item.image ? `<img src="${item.image}" style="width:42px;height:42px;border-radius:8px;object-fit:cover;flex-shrink:0" alt="">` : `<div style="width:42px;height:42px;border-radius:8px;background:var(--primary-glow);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="fas fa-leaf" style="color:var(--primary)"></i></div>`}
+              <div style="min-width:0">
+                <div style="font-size:0.85rem;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px;">${item.name}</div>
+                <div style="font-size:0.78rem;color:var(--text-muted)">₹${item.price} × ${item.quantity}</div>
+              </div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button onclick="cartQty(${idx},-1)" style="width:26px;height:26px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);cursor:pointer;font-size:0.85rem;display:flex;align-items:center;justify-content:center" title="Decrease">−</button>
+              <span style="font-size:0.82rem;font-weight:600;min-width:18px;text-align:center">${item.quantity}</span>
+              <button onclick="cartQty(${idx},1)" style="width:26px;height:26px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);cursor:pointer;font-size:0.85rem;display:flex;align-items:center;justify-content:center" title="Increase">+</button>
+              <button onclick="cartRemove(${idx})" style="background:none;border:none;color:var(--text-muted);cursor:pointer;padding:4px;font-size:0.8rem;" title="Remove"><i class="fas fa-trash-alt"></i></button>
+            </div>
+            <div style="font-weight:700;font-size:0.88rem;color:var(--primary);min-width:55px;text-align:right">₹${(item.price * item.quantity).toLocaleString()}</div>
+          `;
+          container.appendChild(div);
+        });
+      }
+
+      window.cartQty = function (idx, delta) {
+        cart[idx].quantity += delta;
+        if (cart[idx].quantity <= 0) cart.splice(idx, 1);
+        saveCart();
+        updateCart();
+      };
+
+      window.cartRemove = function (idx) {
+        cart.splice(idx, 1);
+        saveCart();
+        updateCart();
+      };
+
+      // Initial render
+      updateCart();
+    });
+
+    // ── Product Quick View Modal ──
+    function openProductModal(name, price, category, imgUrl) {
+      const overlay = document.getElementById('modal-overlay');
+      document.getElementById('modal-title').textContent = name;
+      document.getElementById('modal-desc').innerHTML = `<div style="display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="padding:4px 12px;border-radius:20px;background:var(--primary-glow);color:var(--primary);font-size:0.78rem;font-weight:600"><i class="fas fa-leaf"></i> ${category}</span>
+      <span style="display:flex;align-items:center;gap:2px;color:#F0C040;font-size:0.8rem"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i> <span style="color:var(--text-muted);margin-left:4px">4.5</span></span>
+    </div>
+    <p style="font-size:1.6rem;font-weight:800;color:var(--primary);margin:0">${price}</p>
+    <p style="font-size:0.9rem;color:var(--text-secondary);line-height:1.7;margin:0">Premium quality, 100% natural ingredients. Carefully formulated for visible results. Suitable for all skin types.</p>
+    <div style="display:flex;align-items:center;gap:6px;font-size:0.8rem;color:var(--remedy);font-weight:600">
+      <span style="width:8px;height:8px;border-radius:50%;background:var(--remedy);display:inline-block"></span> In Stock — Ships in 2-3 days
+    </div>
+  </div>`;
+      const mc = document.getElementById('modal-media-container');
+      mc.innerHTML = imgUrl ? `<img src="${imgUrl}" alt="${name}" style="width:100%;max-height:320px;object-fit:cover">` : '';
+      overlay.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+    document.getElementById('modal-overlay').addEventListener('click', function (e) {
+      if (e.target === this) closeModal();
+    });
+  </script>
+
+  <!-- ═══════════ AI CHATBOT WIDGET ═══════════ -->
+  {% include 'chatbot/widget.html' %}
+
+</body>
+
+</html>

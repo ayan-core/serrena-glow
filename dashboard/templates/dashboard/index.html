@@ -1,0 +1,193 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+
+<!-- STATS -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon purple"><i class="fas fa-box-open"></i></div>
+        <div class="stat-info">
+            <h3>{{ total_products }}</h3>
+            <p>Total Products</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-spa"></i></div>
+        <div class="stat-info">
+            <h3>{{ total_treatments }}</h3>
+            <p>Total Treatments</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon blue"><i class="fas fa-shopping-cart"></i></div>
+        <div class="stat-info">
+            <h3>{{ total_orders }}</h3>
+            <p>Total Orders</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon orange"><i class="fas fa-users"></i></div>
+        <div class="stat-info">
+            <h3>{{ total_users }}</h3>
+            <p>Total Users</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green"><i class="fas fa-rupee-sign"></i></div>
+        <div class="stat-info">
+            <h3>₹{{ total_revenue|floatformat:0 }}</h3>
+            <p>Total Revenue</p>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon red"><i class="fas fa-clock"></i></div>
+        <div class="stat-info">
+            <h3>{{ pending_orders }}</h3>
+            <p>Pending Orders</p>
+        </div>
+    </div>
+</div>
+
+<!-- CHARTS -->
+<div class="charts-grid">
+    <div class="chart-card">
+        <h3><i class="fas fa-chart-line"></i> Monthly Revenue</h3>
+        <canvas id="revenueChart" height="100"></canvas>
+    </div>
+    <div class="chart-card">
+        <h3><i class="fas fa-chart-pie"></i> Order Status</h3>
+        <canvas id="statusChart" height="200"></canvas>
+    </div>
+</div>
+
+<!-- RECENT ORDERS -->
+<div class="table-card">
+    <div class="table-header">
+        <h3><i class="fas fa-receipt"></i> Recent Orders</h3>
+        <a href="{% url 'dashboard_orders' %}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Customer</th>
+                <th>Amount</th>
+                <th>Payment</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in recent_orders %}
+            <tr>
+                <td><strong>#{{ order.id }}</strong></td>
+                <td>{{ order.user.username }}</td>
+                <td><strong>₹{{ order.total_price }}</strong></td>
+                <td>
+                    {% if order.payment_status == 'paid' %}<span class="badge badge-success">Paid</span>
+                    {% elif order.payment_status == 'failed' %}<span class="badge badge-danger">Failed</span>
+                    {% else %}<span class="badge badge-warning">Pending</span>{% endif %}
+                </td>
+                <td>
+                    {% if order.status == 'Delivered' %}<span class="badge badge-success">{{ order.status }}</span>
+                    {% elif order.status == 'Cancelled' %}<span class="badge badge-danger">{{ order.status }}</span>
+                    {% elif order.status == 'Shipped' %}<span class="badge badge-info">{{ order.status }}</span>
+                    {% elif order.status == 'Processing' %}<span class="badge badge-primary">{{ order.status }}</span>
+                    {% else %}<span class="badge badge-warning">{{ order.status }}</span>{% endif %}
+                </td>
+                <td style="color:var(--text-muted);font-size:0.82rem">{{ order.created_at|date:"d M Y, h:i A" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6" class="empty-state">No orders yet</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- RECENT MESSAGES -->
+<div class="table-card">
+    <div class="table-header">
+        <h3><i class="fas fa-envelope"></i> Recent Messages</h3>
+        <a href="{% url 'dashboard_messages' %}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Message</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for msg in recent_messages %}
+            <tr>
+                <td><strong>{{ msg.name }}</strong></td>
+                <td>{{ msg.email }}</td>
+                <td style="max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ msg.message }}
+                </td>
+                <td style="color:var(--text-muted);font-size:0.82rem">{{ msg.created_at|date:"d M Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" class="empty-state">No messages</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Revenue Chart
+    const ctxRev = document.getElementById('revenueChart').getContext('2d');
+    new Chart(ctxRev, {
+        type: 'line',
+        data: {
+            labels: {{ monthly_labels| safe }},
+        datasets: [{
+            label: 'Revenue (₹)',
+            data: {{ monthly_data| safe }},
+        borderColor: '#6C5CE7',
+        backgroundColor: 'rgba(108,92,231,0.08)',
+        fill: true, tension: 0.4, pointRadius: 5,
+        pointBackgroundColor: '#6C5CE7',
+        borderWidth: 2.5,
+    }]
+  },
+        options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' } },
+            x: { grid: { display: false } }
+        }
+    }
+});
+
+    // Status Chart
+    const stats = {{ order_stats| safe }};
+    const ctxStatus = document.getElementById('statusChart').getContext('2d');
+    new Chart(ctxStatus, {
+        type: 'doughnut',
+        data: {
+            labels: ['Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled'],
+            datasets: [{
+                data: [stats.pending, stats.processing, stats.shipped, stats.delivered, stats.cancelled],
+                backgroundColor: ['#FDCB6E', '#6C5CE7', '#0984E3', '#00B894', '#E17055'],
+                borderWidth: 0,
+            }]
+        },
+        options: {
+            responsive: true,
+            cutout: '65%',
+            plugins: { legend: { position: 'bottom', labels: { padding: 16, font: { size: 12 } } } }
+        }
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "dashboard/base.html" %}
+{% block title %}Users{% endblock %}
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+<div class="action-bar">
+    <form class="search-box" method="get">
+        <i class="fas fa-search"></i>
+        <input type="text" name="q" value="{{ q }}" placeholder="Search users...">
+    </form>
+    <span style="font-size:0.88rem;color:var(--text-muted)">{{ users|length }} total users</span>
+</div>
+
+<div class="table-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>User</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Orders</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>
+                    <div style="display:flex;align-items:center;gap:10px">
+                        <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--primary),var(--primary-light));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:0.8rem">{{ u.username|make_list|first|upper }}</div>
+                        <strong>{{ u.username }}</strong>
+                    </div>
+                </td>
+                <td style="color:var(--text-secondary)">{{ u.email|default:"—" }}</td>
+                <td>
+                    {% if u.is_superuser %}<span class="badge badge-danger">Admin</span>
+                    {% elif u.is_staff %}<span class="badge badge-primary">Staff</span>
+                    {% else %}<span class="badge badge-muted">User</span>{% endif %}
+                </td>
+                <td><span class="badge badge-muted">{{ u.orders.count }}</span></td>
+                <td>
+                    {% if u.is_active %}<span class="badge badge-success">Active</span>
+                    {% else %}<span class="badge badge-danger">Blocked</span>{% endif %}
+                </td>
+                <td style="color:var(--text-muted);font-size:0.82rem">{{ u.date_joined|date:"d M Y" }}</td>
+                <td>
+                    <div style="display:flex;gap:6px;align-items:center">
+                        <form method="post" action="{% url 'dashboard_user_role' u.pk %}" style="display:flex;gap:4px">
+                            {% csrf_token %}
+                            <select name="role" class="form-select" style="padding:5px 24px 5px 8px;font-size:0.75rem;border-radius:6px;min-width:80px;border:1px solid var(--border);background:var(--surface);color:var(--text)">
+                                <option value="user" {% if not u.is_staff %}selected{% endif %}>User</option>
+                                <option value="staff" {% if u.is_staff and not u.is_superuser %}selected{% endif %}>Staff</option>
+                                <option value="admin" {% if u.is_superuser %}selected{% endif %}>Admin</option>
+                            </select>
+                            <button type="submit" class="btn btn-outline btn-sm" style="padding:5px 8px"><i class="fas fa-check"></i></button>
+                        </form>
+                        {% if u.pk != request.user.pk %}
+                        <form method="post" action="{% url 'dashboard_user_toggle' u.pk %}">{% csrf_token %}
+                            <button type="submit" class="btn btn-sm {% if u.is_active %}btn-outline{% else %}btn-success{% endif %}" style="padding:5px 10px;font-size:0.75rem">
+                                {% if u.is_active %}<i class="fas fa-ban"></i>{% else %}<i class="fas fa-check"></i>{% endif %}
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7">
+                    <div class="empty-state"><i class="fas fa-users"></i>
+                        <h3>No users</h3>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

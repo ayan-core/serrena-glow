@@ -1,0 +1,152 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard{% endblock %} — Serrena Glow</title>
+    <link rel="stylesheet" href="{% static 'dashboard/css/dashboard.css' %}?v=3">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="brand">
+                <span class="brand-icon"><i class="fas fa-spa"></i></span>
+                <div>
+                    <h2>Serrena Glow</h2>
+                    <span class="brand-tag">Admin Panel</span>
+                </div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <span class="nav-section-label">Main</span>
+            <a href="{% url 'dashboard_index' %}" class="nav-item {% if active == 'dashboard' %}active{% endif %}">
+                <i class="fas fa-th-large"></i><span>Dashboard</span>
+            </a>
+
+            <span class="nav-section-label">Content</span>
+            <a href="{% url 'dashboard_products' %}" class="nav-item {% if active == 'products' %}active{% endif %}">
+                <i class="fas fa-box-open"></i><span>Products</span>
+            </a>
+            <a href="{% url 'dashboard_categories' %}" class="nav-item {% if active == 'categories' %}active{% endif %}">
+                <i class="fas fa-tags"></i><span>Categories</span>
+            </a>
+            <a href="{% url 'dashboard_treatments' %}" class="nav-item {% if active == 'treatments' %}active{% endif %}">
+                <i class="fas fa-spa"></i><span>Treatments</span>
+            </a>
+            <a href="{% url 'dashboard_remedies' %}" class="nav-item {% if active == 'remedies' %}active{% endif %}">
+                <i class="fas fa-seedling"></i><span>Home Remedies</span>
+            </a>
+            <a href="{% url 'dashboard_about' %}" class="nav-item {% if active == 'about' %}active{% endif %}">
+                <i class="fas fa-film"></i><span>About Section</span>
+            </a>
+
+            <span class="nav-section-label">Commerce</span>
+            <a href="{% url 'dashboard_orders' %}" class="nav-item {% if active == 'orders' %}active{% endif %}">
+                <i class="fas fa-shopping-cart"></i><span>Orders</span>
+            </a>
+
+            <span class="nav-section-label">People</span>
+            <a href="{% url 'dashboard_users' %}" class="nav-item {% if active == 'users' %}active{% endif %}">
+                <i class="fas fa-users"></i><span>Users</span>
+            </a>
+
+            <span class="nav-section-label">Moderation</span>
+            <a href="{% url 'dashboard_reviews' %}" class="nav-item {% if active == 'reviews' %}active{% endif %}">
+                <i class="fas fa-star"></i><span>Reviews</span>
+            </a>
+            <a href="{% url 'dashboard_messages' %}" class="nav-item {% if active == 'messages' %}active{% endif %}">
+                <i class="fas fa-envelope"></i><span>Messages</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="{% url 'home' %}" class="nav-item"><i class="fas fa-external-link-alt"></i><span>View Site</span></a>
+            <a href="{% url 'logout' %}" class="nav-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+        </div>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="main-wrapper" id="main-wrapper">
+        <!-- TOP BAR -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="sidebar-toggle" id="sidebar-toggle"><i class="fas fa-bars"></i></button>
+                <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+            </div>
+            <div class="topbar-right">
+                <a href="{% url 'home' %}" style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:8px;font-size:0.8rem;font-weight:600;color:var(--text-secondary);background:var(--bg);border:1px solid var(--border);text-decoration:none;transition:all 0.2s;" title="View Site">
+                    <i class="fas fa-external-link-alt"></i> View Site
+                </a>
+                <button class="theme-btn" id="dash-theme-toggle" title="Toggle dark mode"><i class="fas fa-moon"></i></button>
+                <div class="topbar-profile">
+                    <div class="avatar">{{ request.user.username|make_list|first|upper }}</div>
+                    <div class="profile-info">
+                        <span class="profile-name">{{ request.user.username }}</span>
+                        <span class="profile-role">{% if request.user.is_superuser %}Admin{% elif request.user.is_staff %}Staff{% else %}User{% endif %}</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- CONTENT -->
+        <main class="content">
+            {% if messages %}
+            <div class="alert-container">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script>
+        // Sidebar toggle — desktop: collapse to icon-only | mobile: slide in/out
+        const sidebar = document.getElementById('sidebar');
+        const mainWrapper = document.getElementById('main-wrapper');
+        document.getElementById('sidebar-toggle').addEventListener('click', () => {
+            if (window.innerWidth <= 768) {
+                sidebar.classList.toggle('mobile-open');
+            } else {
+                sidebar.classList.toggle('collapsed');
+                mainWrapper.classList.toggle('expanded');
+            }
+        });
+        // Close mobile sidebar when clicking outside
+        document.addEventListener('click', function(e) {
+            if (window.innerWidth <= 768 &&
+                sidebar.classList.contains('mobile-open') &&
+                !sidebar.contains(e.target) &&
+                e.target.id !== 'sidebar-toggle') {
+                sidebar.classList.remove('mobile-open');
+            }
+        });
+
+        // Dark mode
+        const dt = document.getElementById('dash-theme-toggle');
+        const savedTheme = localStorage.getItem('dash-theme');
+        if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+        if (savedTheme === 'dark') dt.querySelector('i').className = 'fas fa-sun';
+        dt.addEventListener('click', () => {
+            const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('dash-theme', next);
+            dt.querySelector('i').className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+        });
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

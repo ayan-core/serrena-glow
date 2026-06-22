@@ -1,0 +1,87 @@
+{% load static %}
+
+<!-- ═══════════ SERRENA GLOW AI CHATBOT WIDGET ═══════════ -->
+<link rel="stylesheet" href="{% static 'chatbot/css/chatbot.css' %}">
+
+<!-- Floating Toggle Button -->
+<button class="cb-toggle" id="cb-toggle" title="Chat with us">
+  <i class="fas fa-comments cb-icon-chat"></i>
+  <i class="fas fa-times cb-icon-close"></i>
+  <span class="cb-badge" id="cb-badge">1</span>
+</button>
+
+<!-- Chat Window -->
+<div class="cb-window" id="cb-window">
+
+  <!-- Header -->
+  <div class="cb-header">
+    <div class="cb-avatar">
+      <i class="fas fa-spa"></i>
+      <div class="cb-avatar-status"></div>
+    </div>
+    <div class="cb-header-info">
+      <h3>Serrena Glow AI</h3>
+      <span><i class="fas fa-circle"></i> Online — Ready to help</span>
+    </div>
+    <div class="cb-header-actions">
+      <button id="cb-clear" title="Clear chat"><i class="fas fa-trash-alt"></i></button>
+      <button id="cb-minimize" title="Minimize"><i class="fas fa-minus"></i></button>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  <div class="cb-messages" id="cb-messages">
+
+    <!-- Welcome Screen -->
+    <div class="cb-welcome" id="cb-welcome">
+      <div class="cb-welcome-icon"><i class="fas fa-spa"></i></div>
+      <h4>Welcome to Serrena Glow! ✨</h4>
+      <p>I'm your personal skincare assistant. Ask me about products, skin types, treatments, or remedies!</p>
+      <div class="cb-welcome-chips">
+        <button class="cb-welcome-chip" data-msg="I have dry skin">
+          <i class="fas fa-tint"></i> Dry Skin
+        </button>
+        <button class="cb-welcome-chip" data-msg="I have oily skin">
+          <i class="fas fa-oil-can"></i> Oily Skin
+        </button>
+        <button class="cb-welcome-chip" data-msg="I have acne">
+          <i class="fas fa-band-aid"></i> Acne
+        </button>
+        <button class="cb-welcome-chip" data-msg="Show sunscreen products">
+          <i class="fas fa-sun"></i> Sunscreen
+        </button>
+        <button class="cb-welcome-chip" data-msg="Show best products">
+          <i class="fas fa-star"></i> Best Products
+        </button>
+        <button class="cb-welcome-chip" data-msg="What is the price of moisturizer">
+          <i class="fas fa-tag"></i> Pricing
+        </button>
+        <button class="cb-welcome-chip" data-msg="Home remedies">
+          <i class="fas fa-seedling"></i> Remedies
+        </button>
+        <button class="cb-welcome-chip" data-msg="Show treatments">
+          <i class="fas fa-spa"></i> Treatments
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Input Area -->
+  <div class="cb-input-area">
+    <div class="cb-input-wrap">
+      <textarea class="cb-input" id="cb-input" placeholder="Ask me about skincare..." rows="1"></textarea>
+    </div>
+    <button class="cb-send-btn" id="cb-send" title="Send">
+      <i class="fas fa-paper-plane"></i>
+    </button>
+  </div>
+
+  <!-- Powered By -->
+  <div class="cb-powered">
+    Powered by <span>Serrena Glow AI</span> ✨
+  </div>
+
+</div>
+
+<script src="{% static 'chatbot/js/chatbot.js' %}"></script>

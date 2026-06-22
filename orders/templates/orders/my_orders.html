@@ -1,0 +1,538 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders — Serrena Glow</title>
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}?v=5">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        .orders-wrapper {
+            min-height: 100vh;
+            background: var(--bg);
+            padding-top: 100px;
+        }
+
+        .orders-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px 80px;
+        }
+
+        .orders-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .orders-header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .orders-header h1 span {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .orders-header p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+        }
+
+        /* Order Card */
+        .order-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            margin-bottom: 20px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+            transition: all 0.3s;
+        }
+
+        .order-card:hover {
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.06);
+            transform: translateY(-2px);
+        }
+
+        .order-card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            cursor: pointer;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .order-card-header:hover {
+            background: var(--bg);
+        }
+
+        .order-card-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .order-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .order-icon.paid {
+            background: rgba(0, 184, 148, 0.12);
+            color: #00B894;
+        }
+
+        .order-icon.pending {
+            background: rgba(253, 203, 110, 0.15);
+            color: #b8860b;
+        }
+
+        .order-icon.failed {
+            background: rgba(225, 112, 85, 0.12);
+            color: #E17055;
+        }
+
+        .order-id-text {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .order-date {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .order-card-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .order-amount {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .order-status-badge {
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-paid {
+            background: rgba(0, 184, 148, 0.12);
+            color: #00B894;
+        }
+
+        .badge-pending-o {
+            background: rgba(253, 203, 110, 0.15);
+            color: #b8860b;
+        }
+
+        .badge-failed-o {
+            background: rgba(225, 112, 85, 0.12);
+            color: #E17055;
+        }
+
+        .badge-processing {
+            background: rgba(108, 92, 231, 0.12);
+            color: #6C5CE7;
+        }
+
+        .badge-shipped {
+            background: rgba(9, 132, 227, 0.12);
+            color: #0984E3;
+        }
+
+        .badge-delivered {
+            background: rgba(0, 184, 148, 0.12);
+            color: #00B894;
+        }
+
+        .badge-cancelled {
+            background: rgba(225, 112, 85, 0.12);
+            color: #E17055;
+        }
+
+        .expand-icon {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            transition: transform 0.3s;
+        }
+
+        .order-card.expanded .expand-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Expandable Body */
+        .order-card-body {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease;
+        }
+
+        .order-card.expanded .order-card-body {
+            max-height: 600px;
+        }
+
+        .order-card-content {
+            padding: 20px 24px;
+        }
+
+        .order-items-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .order-items-table th {
+            text-align: left;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .order-items-table td {
+            padding: 12px 0;
+            font-size: 0.85rem;
+            color: var(--text);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .order-items-table td:last-child {
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .order-items-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .order-ship-info {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px dashed var(--border);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .ship-info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .ship-info-item i {
+            color: var(--primary);
+            font-size: 0.8rem;
+            margin-top: 3px;
+        }
+
+        .ship-info-item .info-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .ship-info-item .info-value {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* Empty orders */
+        .empty-orders {
+            text-align: center;
+            padding: 80px 0;
+        }
+
+        .empty-orders i {
+            font-size: 4rem;
+            color: var(--border);
+            margin-bottom: 20px;
+        }
+
+        .empty-orders h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.6rem;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+
+        .empty-orders p {
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+
+        .empty-orders a {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: #fff;
+            border-radius: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .empty-orders a:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(108, 92, 231, 0.35);
+        }
+
+        @media (max-width: 600px) {
+            .order-card-header {
+                padding: 16px;
+            }
+
+            .order-card-content {
+                padding: 16px;
+            }
+
+            .order-ship-info {
+                grid-template-columns: 1fr;
+            }
+
+            .order-card-right {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ═══════════ NAVBAR ═══════════ -->
+    <header id="site-header">
+        <nav class="nav-container">
+            <a href="{% url 'home' %}" class="logo">Serrena <span>Glow</span></a>
+            <ul class="nav-links" id="nav-links">
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li><a href="{% url 'all_products' %}">Products</a></li>
+                <li><a href="{% url 'treatment_list' %}">Treatments</a></li>
+                <li><a href="{% url 'home_remedy_list' %}">Remedies</a></li>
+                <li><a href="{% url 'my_orders' %}" class="active">My Orders</a></li>
+                {% if user.is_authenticated %}
+                {% if user.is_staff %}<li><a href="{% url 'dashboard_index' %}" class="auth-btn"
+                        style="background:var(--primary);color:#fff;margin-right:6px"><i class="fas fa-th-large"></i>
+                        Dashboard</a></li>{% endif %}
+                <li class="auth-text">Hi, {{ user.username }} 💫</li>
+                <li><a href="{% url 'logout' %}" class="auth-btn">Logout</a></li>
+                {% endif %}
+            </ul>
+            <div class="icone">
+                <button class="theme-toggle" id="theme-toggle" title="Toggle dark mode"><i
+                        class="fas fa-moon"></i></button>
+                <button class="mobile-menu-btn" id="mobile-menu-btn" title="Menu">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="orders-wrapper">
+        <div class="orders-container">
+
+            <div class="orders-header">
+                <h1>My <span>Orders</span></h1>
+                <p>Track and manage all your purchases</p>
+            </div>
+
+            {% if orders %}
+            {% for order in orders %}
+            <div class="order-card" id="order-{{ order.id }}">
+                <div class="order-card-header" onclick="toggleOrder({{ order.id }})">
+                    <div class="order-card-left">
+                        <div
+                            class="order-icon {% if order.payment_status == 'paid' %}paid{% elif order.payment_status == 'failed' %}failed{% else %}pending{% endif %}">
+                            <i
+                                class="fas {% if order.payment_status == 'paid' %}fa-check-circle{% elif order.payment_status == 'failed' %}fa-times-circle{% else %}fa-clock{% endif %}"></i>
+                        </div>
+                        <div>
+                            <div class="order-id-text">Order #{{ order.id }}</div>
+                            <div class="order-date">{{ order.created_at|date:"d M Y, h:i A" }}</div>
+                        </div>
+                    </div>
+                    <div class="order-card-right">
+                        <span class="order-amount">₹{{ order.total_price }}</span>
+                        <span
+                            class="order-status-badge {% if order.status == 'Delivered' %}badge-delivered{% elif order.status == 'Shipped' %}badge-shipped{% elif order.status == 'Processing' %}badge-processing{% elif order.status == 'Cancelled' %}badge-cancelled{% else %}badge-pending-o{% endif %}">
+                            {{ order.status }}
+                        </span>
+                        <span
+                            class="order-status-badge {% if order.payment_status == 'paid' %}badge-paid{% elif order.payment_status == 'failed' %}badge-failed-o{% else %}badge-pending-o{% endif %}">
+                            {{ order.payment_status }}
+                        </span>
+                        <i class="fas fa-chevron-down expand-icon"></i>
+                    </div>
+                </div>
+
+                <div class="order-card-body">
+                    <div class="order-card-content">
+                        <table class="order-items-table">
+                            <thead>
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Qty</th>
+                                    <th style="text-align:right">Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order.items.all %}
+                                <tr>
+                                    <td>{{ item.product.name }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td>₹{{ item.subtotal }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+
+                        {% if order.shipping_city %}
+                        <div class="order-ship-info">
+                            <div class="ship-info-item">
+                                <i class="fas fa-user"></i>
+                                <div>
+                                    <div class="info-label">Name</div>
+                                    <div class="info-value">{{ order.shipping_name }}</div>
+                                </div>
+                            </div>
+                            <div class="ship-info-item">
+                                <i class="fas fa-phone"></i>
+                                <div>
+                                    <div class="info-label">Phone</div>
+                                    <div class="info-value">{{ order.shipping_phone }}</div>
+                                </div>
+                            </div>
+                            <div class="ship-info-item">
+                                <i class="fas fa-map-marker-alt"></i>
+                                <div>
+                                    <div class="info-label">Address</div>
+                                    <div class="info-value">{{ order.shipping_address }}, {{ order.shipping_city }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="ship-info-item">
+                                <i class="fas fa-map-pin"></i>
+                                <div>
+                                    <div class="info-label">State — Pincode</div>
+                                    <div class="info-value">{{ order.shipping_state }} — {{ order.shipping_pincode }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-orders">
+                <i class="fas fa-shopping-bag"></i>
+                <h2>No orders yet</h2>
+                <p>You haven't placed any orders. Start shopping now!</p>
+                <a href="{% url 'all_products' %}"><i class="fas fa-shopping-bag"></i> Browse Products</a>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- ═══════════ FOOTER ═══════════ -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="logo">Serrena <span>Glow</span></div>
+                    <p>Your trusted destination for premium home treatments, natural remedies, and organic skincare
+                        products.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Quick Links</h4>
+                    <a href="{% url 'home' %}">Home</a>
+                    <a href="{% url 'all_products' %}">Products</a>
+                    <a href="{% url 'my_orders' %}">My Orders</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Support</h4>
+                    <a href="#">FAQ</a><a href="#">Contact Us</a><a href="#">Shipping</a>
+                </div>
+                <div class="footer-col">
+                    <h4>Legal</h4>
+                    <a href="#">Privacy Policy</a><a href="#">Terms of Service</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Serrena Glow. All rights reserved. Made with 💛</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // ── Theme ──
+        const saved = localStorage.getItem('theme');
+        if (saved) document.documentElement.setAttribute('data-theme', saved);
+        const themeToggle = document.getElementById('theme-toggle');
+        if (themeToggle) {
+            if (saved === 'dark') themeToggle.querySelector('i').className = 'fas fa-sun';
+            themeToggle.addEventListener('click', () => {
+                const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+                document.documentElement.setAttribute('data-theme', next);
+                localStorage.setItem('theme', next);
+                themeToggle.querySelector('i').className = next === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
+            });
+        }
+
+        // ── Header ──
+        const header = document.getElementById('site-header');
+        window.addEventListener('scroll', () => header.classList.toggle('scrolled', window.scrollY > 50));
+
+        // ── Mobile menu ──
+        const mobileBtn = document.getElementById('mobile-menu-btn');
+        const navLinks = document.getElementById('nav-links');
+        if (mobileBtn) {
+            mobileBtn.addEventListener('click', () => navLinks.classList.toggle('mobile-open'));
+        }
+
+        // ── Toggle order expand ──
+        function toggleOrder(id) {
+            const card = document.getElementById('order-' + id);
+            card.classList.toggle('expanded');
+        }
+    </script>
+</body>
+
+</html>
